@@ -1,6 +1,6 @@
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { DATABASE_MIGRATIONS, LinnmusicDatabase } from '@linnmusic/database';
 import type { LocalTrackMeta, UnifiedTrack } from '@linnmusic/shared';
@@ -74,7 +74,7 @@ describe('LinnmusicDatabase (embedded SQLite)', () => {
     expect(byId.get('local:a')?.addedAt).toBe(a.addedAt);
     expect(byId.get('local:b')?.fileMissing).toBe(true);
     expect(byId.get('local:c')?.fileMissing).toBe(false);
-    expect(db.listScanFolders()).toContain('/music/rock');
+    expect(db.listScanFolders()).toContain(resolve('/music/rock'));
 
     // b reappears -> missing flag cleared.
     db.upsertLocalTracks([a, b], ['/music/rock']);
