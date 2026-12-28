@@ -54,12 +54,16 @@ test('launches Electron desktop shell with secure IPC and design system', async 
     await expect(window.getByTestId('page-discover')).toBeVisible();
     await expect(window.getByTestId('page-discover')).toContainText('Spotify');
 
-    // Verify Search page IPC roundtrip returns honest NOT_IMPLEMENTED (zero fake tracks)
+    // Verify Search page runs the aggregated engine (local library only; no mock external data)
     await window.getByTestId('nav-search').click();
     await expect(window.getByTestId('page-search')).toBeVisible();
+    await expect(window.getByTestId('search-platform-status')).toContainText(/本地音乐|Local/);
+    await expect(window.getByTestId('search-platform-status')).toContainText(
+      /未接通|Not connected/,
+    );
     await window.getByTestId('search-input').fill('Test Song');
     await window.getByTestId('search-submit').click();
-    await expect(window.getByTestId('search-ipc-notice')).toContainText('NOT_IMPLEMENTED');
+    await expect(window.getByTestId('search-results')).toBeVisible();
 
     // Verify Settings page security baseline diagnostics & theme switching
     await window.getByTestId('nav-settings').click();

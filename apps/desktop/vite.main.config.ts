@@ -22,6 +22,10 @@ export default defineConfig({
         '../../packages/shared/src/contracts/ipc-channels.ts',
       ),
       '@linnmusic/shared': resolve(import.meta.dirname, '../../packages/shared/src/index.ts'),
+      '@linnmusic/search-engine': resolve(
+        import.meta.dirname,
+        '../../packages/search-engine/src/index.ts',
+      ),
       '@linnmusic/library': resolve(import.meta.dirname, '../../packages/library/src/index.ts'),
       '@linnmusic/database': resolve(import.meta.dirname, '../../packages/database/src/index.ts'),
     },

@@ -242,6 +242,9 @@ importers:
       '@linnmusic/player-core':
         specifier: workspace:*
         version: link:../../packages/player-core
+      '@linnmusic/search-engine':
+        specifier: workspace:*
+        version: link:../../packages/search-engine
       '@linnmusic/shared':
         specifier: workspace:*
         version: link:../../packages/shared
