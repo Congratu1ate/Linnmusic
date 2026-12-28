@@ -1,0 +1,46 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs
+dist/
+dist-electron/
+out/
+release/
+build/
+*.tsbuildinfo
+
+# Logs & diagnostics
+logs/
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Environment & local secrets (NEVER commit credentials)
+.env
+.env.*
+!.env.example
+
+# Testing & coverage
+coverage/
+playwright-report/
+test-results/
+blob-report/
+
+# Local SQLite / user data
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+*.swp
+*.swo

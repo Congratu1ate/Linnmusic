@@ -1,0 +1,12 @@
+packages:
+  - 'apps/*'
+  - 'packages/*'
+  - 'packages/platform-adapters/*'
+
+minimumReleaseAgeExclude:
+  - globals@17.15.1
+
+allowBuilds:
+  electron: true
+  electron-winstaller: false
+  esbuild: true

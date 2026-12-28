@@ -1,0 +1,192 @@
+<template>
+  <div class="mx-auto max-w-4xl space-y-6" data-testid="page-settings">
+    <GlassPanel glass>
+      <h1 class="text-xl font-semibold text-[var(--text-primary)]">
+        {{ appStore.isZh ? '个性化与系统诊断' : 'Preferences & Diagnostics' }}
+      </h1>
+      <p class="mt-1 text-xs text-[var(--text-secondary)]">
+        {{
+          appStore.isZh
+            ? '配置会通过安全白名单 IPC 持久化至 Main 进程本地配置文件。'
+            : 'Preferences persist via validated whitelist IPC to the Main process.'
+        }}
+      </p>
+
+      <div class="mt-6 space-y-5">
+        <div class="flex items-center justify-between border-b border-[var(--border-subtle)] pb-4">
+          <div>
+            <p class="text-sm font-medium text-[var(--text-primary)]">
+              {{ appStore.isZh ? '主题模式' : 'Theme Mode' }}
+            </p>
+            <p class="text-xs text-[var(--text-muted)]">
+              {{
+                appStore.isZh
+                  ? '默认采用深色黑曜石沉浸主题'
+                  : 'Obsidian dark theme is active by default'
+              }}
+            </p>
+          </div>
+          <div class="flex gap-2">
+            <button
+              type="button"
+              data-testid="settings-theme-dark"
+              class="rounded-[var(--radius-sm)] border px-3 py-1.5 text-xs font-medium transition-colors"
+              :class="
+                appStore.settings.theme === 'dark'
+                  ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--accent-primary)]'
+                  : 'border-[var(--border-subtle)] text-[var(--text-secondary)]'
+              "
+              @click="appStore.setTheme('dark')"
+            >
+              Dark
+            </button>
+            <button
+              type="button"
+              data-testid="settings-theme-light"
+              class="rounded-[var(--radius-sm)] border px-3 py-1.5 text-xs font-medium transition-colors"
+              :class="
+                appStore.settings.theme === 'light'
+                  ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--accent-primary)]'
+                  : 'border-[var(--border-subtle)] text-[var(--text-secondary)]'
+              "
+              @click="appStore.setTheme('light')"
+            >
+              Light
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between border-b border-[var(--border-subtle)] pb-4">
+          <div>
+            <p class="text-sm font-medium text-[var(--text-primary)]">
+              {{ appStore.isZh ? '界面语言' : 'Language' }}
+            </p>
+            <p class="text-xs text-[var(--text-muted)]">
+              {{ appStore.isZh ? '首期支持简体中文与英文' : 'Simplified Chinese & English' }}
+            </p>
+          </div>
+          <div class="flex gap-2">
+            <button
+              type="button"
+              data-testid="settings-locale-zh"
+              class="rounded-[var(--radius-sm)] border px-3 py-1.5 text-xs font-medium transition-colors"
+              :class="
+                appStore.settings.locale === 'zh-CN'
+                  ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--accent-primary)]'
+                  : 'border-[var(--border-subtle)] text-[var(--text-secondary)]'
+              "
+              @click="appStore.setLocale('zh-CN')"
+            >
+              简体中文
+            </button>
+            <button
+              type="button"
+              data-testid="settings-locale-en"
+              class="rounded-[var(--radius-sm)] border px-3 py-1.5 text-xs font-medium transition-colors"
+              :class="
+                appStore.settings.locale === 'en-US'
+                  ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--accent-primary)]'
+                  : 'border-[var(--border-subtle)] text-[var(--text-secondary)]'
+              "
+              @click="appStore.setLocale('en-US')"
+            >
+              English
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm font-medium text-[var(--text-primary)]">
+              {{ appStore.isZh ? '减少动态效果' : 'Reduced Motion' }}
+            </p>
+            <p class="text-xs text-[var(--text-muted)]">
+              {{
+                appStore.isZh
+                  ? '降低过渡动画强度以提升可访问性'
+                  : 'Minimize transitions for accessibility'
+              }}
+            </p>
+          </div>
+          <button
+            type="button"
+            data-testid="settings-reduced-motion"
+            class="rounded-[var(--radius-sm)] border px-3 py-1.5 text-xs font-medium transition-colors"
+            :class="
+              appStore.settings.reducedMotion
+                ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--accent-primary)]'
+                : 'border-[var(--border-subtle)] text-[var(--text-secondary)]'
+            "
+            @click="appStore.setReducedMotion(!appStore.settings.reducedMotion)"
+          >
+            {{ appStore.settings.reducedMotion ? 'ON' : 'OFF' }}
+          </button>
+        </div>
+      </div>
+    </GlassPanel>
+
+    <GlassPanel data-testid="security-diagnostics">
+      <h2 class="text-base font-semibold text-[var(--text-primary)]">
+        {{
+          appStore.isZh
+            ? 'Electron 安全基线与运行环境（IPC 实时获取）'
+            : 'Electron Security Baseline & Runtime (Live IPC)'
+        }}
+      </h2>
+
+      <div v-if="appStore.systemInfo" class="mt-4 grid gap-3 sm:grid-cols-2">
+        <div
+          class="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] p-3"
+        >
+          <p class="text-xs text-[var(--text-muted)]">OS / Architecture</p>
+          <p class="mt-1 font-mono text-sm text-[var(--text-primary)]">
+            {{ appStore.systemInfo.platform }} ({{ appStore.systemInfo.arch }})
+          </p>
+        </div>
+        <div
+          class="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] p-3"
+        >
+          <p class="text-xs text-[var(--text-muted)]">Electron / Node / Chromium</p>
+          <p class="mt-1 font-mono text-xs text-[var(--text-primary)]">
+            {{ appStore.systemInfo.electronVersion }} / {{ appStore.systemInfo.nodeVersion }} /
+            {{ appStore.systemInfo.chromeVersion }}
+          </p>
+        </div>
+        <div
+          class="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] p-3"
+        >
+          <p class="text-xs text-[var(--text-muted)]">Renderer Isolation</p>
+          <p class="mt-1 font-mono text-xs text-[var(--status-success)]">
+            contextIsolation={{ appStore.systemInfo.security.contextIsolation }} ·
+            nodeIntegration={{ appStore.systemInfo.security.nodeIntegration }} · sandbox={{
+              appStore.systemInfo.security.sandbox
+            }}
+          </p>
+        </div>
+        <div
+          class="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] p-3"
+        >
+          <p class="text-xs text-[var(--text-muted)]">OS Credential Vault (Main-only)</p>
+          <p class="mt-1 font-mono text-xs text-[var(--text-primary)]">
+            safeStorageAvailable={{ appStore.systemInfo.security.safeStorageAvailable }}
+          </p>
+        </div>
+      </div>
+
+      <p v-else class="mt-3 text-xs text-[var(--text-muted)]">
+        {{
+          appStore.isZh
+            ? '未检测到桌面 IPC 桥接（纯浏览器模式）。'
+            : 'Desktop IPC bridge unavailable.'
+        }}
+      </p>
+    </GlassPanel>
+  </div>
+</template>
+
+<script setup lang="ts">
+import GlassPanel from '../components/ui/GlassPanel.vue';
+import { useAppStore } from '../stores/app.store';
+
+const appStore = useAppStore();
+</script>

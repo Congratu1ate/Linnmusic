@@ -1,0 +1,46 @@
+{
+  "name": "linnmusic-workspace",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Linnmusic — Global Cross-Platform Aggregated Music Desktop Client (Monorepo)",
+  "packageManager": "pnpm@12.30.1",
+  "engines": {
+    "node": ">=22.0.0",
+    "pnpm": ">=10.0.0"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @linnmusic/desktop dev",
+    "build": "pnpm build:packages && pnpm build:desktop",
+    "build:packages": "tsc -b",
+    "build:desktop": "pnpm --filter @linnmusic/desktop build",
+    "package:dir": "pnpm build && pnpm --filter @linnmusic/desktop package:dir",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "pnpm build:packages && pnpm --filter @linnmusic/desktop typecheck",
+    "test": "pnpm test:unit && pnpm test:e2e",
+    "test:unit": "vitest run",
+    "test:unit:watch": "vitest",
+    "test:e2e": "playwright test",
+    "verify:m0": "node scripts/verify-m0.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^22.20.8",
+    "@vitejs/plugin-vue": "^6.1.2",
+    "@vue/test-utils": "^2.6.0",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-vue": "^10.14.0",
+    "globals": "^17.15.1",
+    "jsdom": "^31.3.0",
+    "prettier": "^3.10.3",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.77.0",
+    "vitest": "^5.1.2",
+    "vue-eslint-parser": "^10.5.1"
+  }
+}

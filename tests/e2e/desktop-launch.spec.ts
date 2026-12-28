@@ -1,0 +1,80 @@
+import { createRequire } from 'node:module';
+import { resolve } from 'node:path';
+import { _electron as electron, expect, test } from '@playwright/test';
+
+const require = createRequire(import.meta.url);
+const desktopRoot = resolve(import.meta.dirname, '../../apps/desktop');
+const electronExecutable = require(require.resolve('electron', { paths: [desktopRoot] })) as string;
+
+test('launches Electron desktop shell with secure IPC and design system', async () => {
+  const launchEnv: Record<string, string> = {};
+  for (const [key, value] of Object.entries(process.env)) {
+    if (value !== undefined && key !== 'ELECTRON_RUN_AS_NODE') {
+      launchEnv[key] = value;
+    }
+  }
+
+  const app = await electron.launch({
+    executablePath: electronExecutable,
+    args: [desktopRoot],
+    env: launchEnv,
+  });
+
+  const consoleErrors: string[] = [];
+  const pageErrors: string[] = [];
+
+  try {
+    const window = await app.firstWindow();
+    window.on('console', (msg) => {
+      if (msg.type() === 'error') {
+        consoleErrors.push(msg.text());
+      }
+    });
+    window.on('pageerror', (err) => {
+      pageErrors.push(err.message);
+    });
+
+    await window.waitForLoadState('domcontentloaded');
+    await expect(window).toHaveTitle(/Linnmusic/);
+
+    // Verify sandboxed renderer isolation & Preload narrow bridge
+    const bridgeAudit = await window.evaluate(() => {
+      return {
+        hasLinnmusicBridge: typeof window.linnmusic === 'object' && window.linnmusic !== null,
+        hasNodeRequire: typeof (window as unknown as { require?: unknown }).require !== 'undefined',
+        hasNodeProcess: typeof (window as unknown as { process?: unknown }).process !== 'undefined',
+      };
+    });
+
+    expect(bridgeAudit.hasLinnmusicBridge).toBe(true);
+    expect(bridgeAudit.hasNodeRequire).toBe(false);
+    expect(bridgeAudit.hasNodeProcess).toBe(false);
+
+    // Verify Discover page loads platform capabilities from Main IPC
+    await expect(window.getByTestId('page-discover')).toBeVisible();
+    await expect(window.getByTestId('page-discover')).toContainText('Spotify');
+
+    // Verify Search page IPC roundtrip returns honest NOT_IMPLEMENTED (zero fake tracks)
+    await window.getByTestId('nav-search').click();
+    await expect(window.getByTestId('page-search')).toBeVisible();
+    await window.getByTestId('search-input').fill('Test Song');
+    await window.getByTestId('search-submit').click();
+    await expect(window.getByTestId('search-ipc-notice')).toContainText('NOT_IMPLEMENTED');
+
+    // Verify Settings page security baseline diagnostics & theme switching
+    await window.getByTestId('nav-settings').click();
+    await expect(window.getByTestId('security-diagnostics')).toContainText('contextIsolation=true');
+    await expect(window.getByTestId('security-diagnostics')).toContainText('nodeIntegration=false');
+    await expect(window.getByTestId('security-diagnostics')).toContainText('sandbox=true');
+
+    await window.getByTestId('settings-theme-light').click();
+    await expect(window.locator('html')).toHaveAttribute('data-theme', 'light');
+    await window.getByTestId('settings-theme-dark').click();
+    await expect(window.locator('html')).toHaveAttribute('data-theme', 'dark');
+
+    expect(pageErrors).toEqual([]);
+    expect(consoleErrors).toEqual([]);
+  } finally {
+    await app.close();
+  }
+});

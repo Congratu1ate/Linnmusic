@@ -1,0 +1,132 @@
+/*
+ * Linnmusic Design System Tokens
+ * Aesthetic: Modern Digital Art + Minimalist Music Space
+ */
+:root {
+  --font-sans:
+    'Inter', 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei UI', system-ui,
+    -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Code', Consolas, monospace;
+
+  /* Spacing & Layout Metrics */
+  --topbar-height: 44px;
+  --sidebar-width: 224px;
+  --panel-right-width: 296px;
+  --playerbar-height: 76px;
+
+  /* Radii */
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
+  --radius-full: 9999px;
+
+  /* Motion */
+  --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 150ms;
+  --duration-normal: 240ms;
+  --duration-slow: 420ms;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* Base Surfaces */
+  --bg-canvas: #0b0d13;
+  --bg-surface: #121520;
+  --bg-surface-elevated: #181c2b;
+  --bg-surface-glass: rgba(20, 24, 37, 0.72);
+  --bg-hover: rgba(255, 255, 255, 0.06);
+  --bg-active: rgba(124, 108, 240, 0.16);
+
+  /* Text Hierarchy */
+  --text-primary: #eceef6;
+  --text-secondary: #a2a9c0;
+  --text-muted: #6f7690;
+
+  /* Borders & Hairlines */
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.15);
+
+  /* Brand & Restraint Accents */
+  --accent-primary: #7c6cf0;
+  --accent-primary-hover: #8f80ff;
+  --accent-secondary: #4ea8de;
+  --accent-soft: rgba(124, 108, 240, 0.15);
+
+  /* Semantic Status */
+  --status-success: #34d399;
+  --status-warning: #fbbf24;
+  --status-danger: #f87171;
+  --status-neutral: #8c93ab;
+
+  /* Ambient Glow & Shadows */
+  --glow-ambient: radial-gradient(
+    680px circle at 18% 0%,
+    rgba(124, 108, 240, 0.14),
+    rgba(78, 168, 222, 0.05) 45%,
+    transparent 75%
+  );
+  --shadow-elevated: 0 18px 42px -18px rgba(0, 0, 0, 0.72);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  /* Base Surfaces */
+  --bg-canvas: #f5f6fa;
+  --bg-surface: #ffffff;
+  --bg-surface-elevated: #eef0f7;
+  --bg-surface-glass: rgba(255, 255, 255, 0.8);
+  --bg-hover: rgba(24, 27, 38, 0.05);
+  --bg-active: rgba(91, 74, 214, 0.11);
+
+  /* Text Hierarchy */
+  --text-primary: #181b26;
+  --text-secondary: #535a70;
+  --text-muted: #7c8399;
+
+  /* Borders & Hairlines */
+  --border-subtle: rgba(24, 27, 38, 0.08);
+  --border-strong: rgba(24, 27, 38, 0.16);
+
+  /* Brand & Restraint Accents */
+  --accent-primary: #5b4ad6;
+  --accent-primary-hover: #4c3bc4;
+  --accent-secondary: #2b7bb9;
+  --accent-soft: rgba(91, 74, 214, 0.12);
+
+  /* Semantic Status */
+  --status-success: #059669;
+  --status-warning: #d97706;
+  --status-danger: #dc2626;
+  --status-neutral: #6b7280;
+
+  /* Ambient Glow & Shadows */
+  --glow-ambient: radial-gradient(
+    680px circle at 18% 0%,
+    rgba(91, 74, 214, 0.09),
+    rgba(43, 123, 185, 0.04) 45%,
+    transparent 75%
+  );
+  --shadow-elevated: 0 18px 36px -18px rgba(24, 27, 38, 0.16);
+}
+
+:root[data-reduced-motion='true'] *,
+:root[data-reduced-motion='true'] *::before,
+:root[data-reduced-motion='true'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

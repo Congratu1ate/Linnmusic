@@ -1,0 +1,57 @@
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
+import { app } from 'electron';
+import {
+  AppSettingsSchema,
+  DEFAULT_APP_SETTINGS,
+  type AppSettings,
+  type AppSettingsPatch,
+} from '@linnmusic/shared';
+
+/**
+ * Persists non-sensitive user preferences (theme, locale, layout preferences).
+ * Secrets/credentials must never be stored in this file.
+ */
+export class SettingsService {
+  private cached: AppSettings = { ...DEFAULT_APP_SETTINGS };
+  private loaded = false;
+
+  private getFilePath(): string {
+    return join(app.getPath('userData'), 'linnmusic-settings.json');
+  }
+
+  async load(): Promise<AppSettings> {
+    if (this.loaded) {
+      return this.cached;
+    }
+    try {
+      const raw = await readFile(this.getFilePath(), 'utf8');
+      const parsedJson: unknown = JSON.parse(raw);
+      const parsed = AppSettingsSchema.safeParse(parsedJson);
+      this.cached = parsed.success ? parsed.data : { ...DEFAULT_APP_SETTINGS };
+    } catch {
+      this.cached = { ...DEFAULT_APP_SETTINGS };
+    }
+    this.loaded = true;
+    return this.cached;
+  }
+
+  async getSettings(): Promise<AppSettings> {
+    return this.load();
+  }
+
+  async updateSettings(patch: AppSettingsPatch): Promise<AppSettings> {
+    const current = await this.load();
+    const candidate = AppSettingsSchema.parse({
+      ...current,
+      ...patch,
+    });
+    this.cached = candidate;
+    const targetPath = this.getFilePath();
+    await mkdir(dirname(targetPath), { recursive: true });
+    await writeFile(targetPath, JSON.stringify(candidate, null, 2), 'utf8');
+    return candidate;
+  }
+}
+
+export const settingsService = new SettingsService();

@@ -1,0 +1,36 @@
+appId: com.linnmusic.desktop
+productName: Linnmusic
+copyright: Copyright © 2026 Linnmusic
+directories:
+  output: release
+  buildResources: build
+files:
+  - dist/renderer/**/*
+  - dist-electron/main/**/*
+  - dist-electron/preload/**/*
+  - package.json
+asar: true
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: portable
+      arch:
+        - x64
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+mac:
+  category: public.app-category.music
+  target:
+    - dmg
+    - zip
+linux:
+  category: AudioVideo
+  target:
+    - AppImage
+    - deb

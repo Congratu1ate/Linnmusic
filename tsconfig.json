@@ -1,0 +1,16 @@
+{
+  "files": [],
+  "references": [
+    { "path": "./packages/shared" },
+    { "path": "./packages/platform-adapters/adapter-contract" },
+    { "path": "./packages/platform-adapters/spotify" },
+    { "path": "./packages/platform-adapters/apple-music" },
+    { "path": "./packages/platform-adapters/qq-music" },
+    { "path": "./packages/platform-adapters/netease" },
+    { "path": "./packages/platform-adapters/kugou" },
+    { "path": "./packages/search-engine" },
+    { "path": "./packages/player-core" },
+    { "path": "./packages/library" },
+    { "path": "./packages/database" }
+  ]
+}
