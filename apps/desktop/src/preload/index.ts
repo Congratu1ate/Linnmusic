@@ -26,6 +26,30 @@ const bridgeApi: LinnmusicBridgeApi = {
   },
   library: {
     getOverview: () => ipcRenderer.invoke(IPC_CHANNELS.LIBRARY_GET_OVERVIEW),
+    pickAndScanFolders: () => ipcRenderer.invoke(IPC_CHANNELS.LIBRARY_PICK_AND_SCAN_FOLDERS),
+    listLocalTracks: () => ipcRenderer.invoke(IPC_CHANNELS.LIBRARY_LIST_LOCAL_TRACKS),
+    listFavorites: () => ipcRenderer.invoke(IPC_CHANNELS.LIBRARY_LIST_FAVORITES),
+    toggleFavorite: (track) => ipcRenderer.invoke(IPC_CHANNELS.LIBRARY_TOGGLE_FAVORITE, { track }),
+    listPlaylists: () => ipcRenderer.invoke(IPC_CHANNELS.LIBRARY_LIST_PLAYLISTS),
+    createPlaylist: (name, description) =>
+      ipcRenderer.invoke(IPC_CHANNELS.LIBRARY_CREATE_PLAYLIST, { name, description }),
+    renamePlaylist: (playlistId, name, description) =>
+      ipcRenderer.invoke(IPC_CHANNELS.LIBRARY_RENAME_PLAYLIST, { playlistId, name, description }),
+    deletePlaylist: (playlistId) =>
+      ipcRenderer.invoke(IPC_CHANNELS.LIBRARY_DELETE_PLAYLIST, { playlistId }),
+    listPlaylistTracks: (playlistId) =>
+      ipcRenderer.invoke(IPC_CHANNELS.LIBRARY_LIST_PLAYLIST_TRACKS, { playlistId }),
+    addToPlaylist: (playlistId, track) =>
+      ipcRenderer.invoke(IPC_CHANNELS.LIBRARY_ADD_TO_PLAYLIST, { playlistId, track }),
+    removeFromPlaylist: (playlistId, trackId) =>
+      ipcRenderer.invoke(IPC_CHANNELS.LIBRARY_REMOVE_FROM_PLAYLIST, { playlistId, trackId }),
+    reorderPlaylist: (playlistId, trackIds) =>
+      ipcRenderer.invoke(IPC_CHANNELS.LIBRARY_REORDER_PLAYLIST, { playlistId, trackIds }),
+    listHistory: (limit) => ipcRenderer.invoke(IPC_CHANNELS.LIBRARY_LIST_HISTORY, { limit }),
+    recordPlay: (track) => ipcRenderer.invoke(IPC_CHANNELS.LIBRARY_RECORD_PLAY, { track }),
+    listSearchHistory: () => ipcRenderer.invoke(IPC_CHANNELS.LIBRARY_LIST_SEARCH_HISTORY),
+    recordSearch: (keyword) => ipcRenderer.invoke(IPC_CHANNELS.LIBRARY_RECORD_SEARCH, { keyword }),
+    clearSearchHistory: () => ipcRenderer.invoke(IPC_CHANNELS.LIBRARY_CLEAR_SEARCH_HISTORY),
   },
 };
 

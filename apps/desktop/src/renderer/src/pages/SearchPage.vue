@@ -36,6 +36,28 @@
         </button>
       </form>
 
+      <div v-if="libraryStore.searchHistory.length > 0" class="flex flex-wrap items-center gap-2">
+        <span class="text-xs text-[var(--text-muted)]">
+          {{ appStore.isZh ? '搜索历史' : 'Recent searches' }}
+        </span>
+        <button
+          v-for="entry in libraryStore.searchHistory"
+          :key="entry.id"
+          type="button"
+          class="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] px-2.5 py-1 text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"
+          @click="keyword = entry.keyword"
+        >
+          {{ entry.keyword }}
+        </button>
+        <button
+          type="button"
+          class="text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+          @click="libraryStore.clearSearchHistory()"
+        >
+          {{ appStore.isZh ? '清空' : 'Clear' }}
+        </button>
+      </div>
+
       <div class="flex flex-wrap gap-2">
         <span
           v-for="platform in appStore.platforms"
@@ -69,13 +91,19 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { onMounted, ref } from 'vue';
 import { desktopBridge } from '../services/bridge';
 import { useAppStore } from '../stores/app.store';
+import { useLibraryStore } from '../stores/library.store';
 import GlassPanel from '../components/ui/GlassPanel.vue';
 import StatusBadge from '../components/ui/StatusBadge.vue';
 
 const appStore = useAppStore();
+const libraryStore = useLibraryStore();
+
+onMounted(() => {
+  void libraryStore.refreshAll();
+});
 const keyword = ref('');
 const loading = ref(false);
 const ipcNotice = ref<{ code: string; message: string } | null>(null);
@@ -86,6 +114,7 @@ async function submitSearch(): Promise<void> {
     return;
   }
   loading.value = true;
+  void libraryStore.recordSearch(trimmed);
   try {
     const res = await desktopBridge.querySearch(trimmed);
     if (!res.ok) {

@@ -11,6 +11,7 @@ export const AppErrorCodeSchema = z.enum([
   'EXTERNAL_ONLY',
   'CREDENTIAL_UNAVAILABLE',
   'INTERNAL_ERROR',
+  'NOT_FOUND',
 ]);
 
 export type AppErrorCode = z.infer<typeof AppErrorCodeSchema>;

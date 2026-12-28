@@ -17,6 +17,9 @@
     "package:dir": "electron-builder --config electron-builder.yml --dir"
   },
   "dependencies": {
+    "@linnmusic/database": "workspace:*",
+    "@linnmusic/library": "workspace:*",
+    "@linnmusic/player-core": "workspace:*",
     "@linnmusic/shared": "workspace:*",
     "pinia": "^3.0.4",
     "vue": "^3.5.48",
@@ -25,7 +28,7 @@
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
-    "@types/node": "^22.20.8",
+    "@types/node": "^24.19.5",
     "@vitejs/plugin-vue": "^6.1.2",
     "electron": "^45.8.2",
     "electron-builder": "^26.18.0",

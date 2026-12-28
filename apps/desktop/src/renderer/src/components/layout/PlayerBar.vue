@@ -21,21 +21,30 @@
       </div>
       <div class="min-w-0">
         <p class="truncate text-sm font-medium text-[var(--text-primary)]">
-          {{ appStore.isZh ? 'Linnmusic 播放控制栏' : 'Linnmusic Player Bar' }}
+          {{ currentTitle }}
         </p>
         <p class="truncate text-xs text-[var(--text-muted)]">
-          {{
-            appStore.isZh
-              ? 'One Search, All Music. · 音频引擎将在 M1/M3 接入'
-              : 'One Search, All Music. · Audio engine arrives in M1/M3'
-          }}
+          {{ currentSubtitle }}
         </p>
       </div>
     </div>
 
     <div class="flex flex-1 flex-col items-center gap-1.5">
       <div class="flex items-center gap-3">
-        <IconButton :label="appStore.isZh ? '上一首 (M1)' : 'Previous (M1)'" size="sm" disabled>
+        <IconButton
+          :label="appStore.isZh ? '随机播放' : 'Shuffle'"
+          size="sm"
+          :disabled="!hasQueue"
+          @click="playerStore.toggleShuffle()"
+        >
+          <span :class="playerStore.player.shuffle ? 'text-[var(--accent-primary)]' : ''">⇄</span>
+        </IconButton>
+        <IconButton
+          :label="appStore.isZh ? '上一首' : 'Previous'"
+          size="sm"
+          :disabled="!hasQueue"
+          @click="playerStore.previous()"
+        >
           <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
             <path d="M6 6h2v12H6zm3.5 6 8.5 6V6z" />
           </svg>
@@ -43,35 +52,82 @@
 
         <button
           type="button"
-          disabled
-          :aria-label="appStore.isZh ? '播放 / 暂停 (M1)' : 'Play / Pause (M1)'"
-          class="flex h-9 w-9 cursor-not-allowed items-center justify-center rounded-full bg-[var(--accent-primary)]/40 text-white/70"
+          :disabled="!hasQueue"
+          :aria-label="appStore.isZh ? '播放 / 暂停' : 'Play / Pause'"
+          class="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--accent-primary)] text-white disabled:cursor-not-allowed disabled:opacity-40"
+          @click="playerStore.togglePlay()"
         >
-          <svg class="h-4 w-4 translate-x-0.5" viewBox="0 0 24 24" fill="currentColor">
+          <svg
+            v-if="playerStore.player.status === 'playing'"
+            class="h-4 w-4"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+          >
+            <path d="M6 5h4v14H6zM14 5h4v14h-4z" />
+          </svg>
+          <svg v-else class="h-4 w-4 translate-x-0.5" viewBox="0 0 24 24" fill="currentColor">
             <path d="M8 5v14l11-7z" />
           </svg>
         </button>
 
-        <IconButton :label="appStore.isZh ? '下一首 (M1)' : 'Next (M1)'" size="sm" disabled>
+        <IconButton
+          :label="appStore.isZh ? '下一首' : 'Next'"
+          size="sm"
+          :disabled="!hasQueue"
+          @click="playerStore.next()"
+        >
           <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
             <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z" />
           </svg>
         </IconButton>
+        <IconButton
+          :label="repeatLabel"
+          size="sm"
+          :disabled="!hasQueue"
+          @click="playerStore.cycleRepeatMode()"
+        >
+          <span
+            :class="playerStore.player.repeatMode !== 'off' ? 'text-[var(--accent-primary)]' : ''"
+          >
+            {{ playerStore.player.repeatMode === 'one' ? '↻1' : '↻' }}
+          </span>
+        </IconButton>
       </div>
 
       <div class="flex w-full max-w-md items-center gap-2 text-[11px] text-[var(--text-muted)]">
-        <span class="tabular-nums">00:00</span>
-        <div class="h-1 flex-1 overflow-hidden rounded-full bg-[var(--bg-surface-elevated)]">
-          <div class="h-full w-0 bg-[var(--accent-primary)]" />
-        </div>
-        <span class="tabular-nums">00:00</span>
+        <span class="tabular-nums">{{ formatTime(playerStore.player.positionMs) }}</span>
+        <input
+          type="range"
+          min="0"
+          :max="Math.max(playerStore.player.durationMs, 1)"
+          :value="playerStore.player.positionMs"
+          :disabled="!hasQueue || playerStore.player.durationMs === 0"
+          class="h-1 flex-1 accent-[var(--accent-primary)]"
+          :aria-label="appStore.isZh ? '播放进度' : 'Seek'"
+          @change="onSeek"
+        />
+        <span class="tabular-nums">{{ formatTime(playerStore.player.durationMs) }}</span>
       </div>
     </div>
 
     <div class="flex flex-1 items-center justify-end gap-3">
-      <div class="hidden items-center gap-2 text-xs text-[var(--text-muted)] sm:flex">
-        <span>Vol {{ Math.round(playerStore.player.volume * 100) }}%</span>
-      </div>
+      <button
+        type="button"
+        class="text-xs text-[var(--text-muted)]"
+        :aria-label="appStore.isZh ? '静音切换' : 'Toggle mute'"
+        @click="playerStore.toggleMuted()"
+      >
+        {{ playerStore.player.muted ? '🔇' : '🔊' }}
+      </button>
+      <input
+        type="range"
+        min="0"
+        max="100"
+        :value="Math.round(playerStore.player.volume * 100)"
+        class="hidden w-24 accent-[var(--accent-primary)] sm:block"
+        :aria-label="appStore.isZh ? '音量' : 'Volume'"
+        @input="onVolume"
+      />
       <IconButton
         :label="appStore.isZh ? '打开沉浸播放页' : 'Open Immersive Player'"
         size="sm"
@@ -92,6 +148,7 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAppStore } from '../../stores/app.store';
 import { usePlayerStore } from '../../stores/player.store';
@@ -100,4 +157,43 @@ import IconButton from '../ui/IconButton.vue';
 const router = useRouter();
 const appStore = useAppStore();
 const playerStore = usePlayerStore();
+
+const hasQueue = computed(() => playerStore.player.queueLength > 0);
+const currentTitle = computed(
+  () =>
+    playerStore.player.currentTrack?.title ??
+    (appStore.isZh ? 'Linnmusic 播放控制栏' : 'Linnmusic Player Bar'),
+);
+const currentSubtitle = computed(() => {
+  const track = playerStore.player.currentTrack;
+  if (track) {
+    return `${track.artists.join(', ')}${track.album ? ` · ${track.album}` : ''}`;
+  }
+  return (
+    playerStore.lastNotice ??
+    (appStore.isZh
+      ? '到本地音乐页扫描文件夹即可播放'
+      : 'Scan a folder on the Local Music page to play')
+  );
+});
+const repeatLabel = computed(() => {
+  const mode = playerStore.player.repeatMode;
+  if (!appStore.isZh) return `Repeat: ${mode}`;
+  return mode === 'one' ? '单曲循环' : mode === 'all' ? '列表循环' : '不循环';
+});
+
+function formatTime(ms: number): string {
+  const totalSeconds = Math.floor(ms / 1000);
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+}
+
+function onSeek(event: Event): void {
+  playerStore.seek(Number((event.target as HTMLInputElement).value));
+}
+
+function onVolume(event: Event): void {
+  playerStore.setVolume(Number((event.target as HTMLInputElement).value) / 100);
+}
 </script>

@@ -12,5 +12,5 @@ export function registerAllIpcHandlers(getMainWindow: () => BrowserWindow | null
   registerPlatformIpcHandlers();
   registerSearchIpcHandlers();
   registerPlayerIpcHandlers();
-  registerLibraryIpcHandlers();
+  registerLibraryIpcHandlers(getMainWindow);
 }

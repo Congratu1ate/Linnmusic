@@ -1,5 +1,6 @@
 import { app, BrowserWindow } from 'electron';
 import { registerAllIpcHandlers } from './ipc';
+import { closeDatabase, getDatabase } from './services/database.service';
 import { settingsService } from './services/settings.service';
 import { createMainWindow } from './window';
 
@@ -32,6 +33,7 @@ async function bootstrap(): Promise<void> {
 
   await app.whenReady();
 
+  getDatabase(); // open + migrate embedded SQLite in userData
   registerAllIpcHandlers(getMainWindow);
 
   const settings = await settingsService.load();
@@ -52,6 +54,10 @@ async function bootstrap(): Promise<void> {
         }),
       );
     }
+  });
+
+  app.on('before-quit', () => {
+    closeDatabase();
   });
 
   app.on('window-all-closed', () => {

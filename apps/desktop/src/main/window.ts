@@ -56,6 +56,8 @@ export function configureSessionSecurity(devServerUrl?: string): void {
         `img-src 'self' data: https: ${origin}`,
         `font-src 'self' data: ${origin}`,
         `connect-src 'self' ${origin} ${wsOrigin}`,
+        // Local files the user picked via the native dialog (M1 playback).
+        `media-src 'self' file: blob: ${origin}`,
       ].join('; ');
     } else {
       cspValue = [
@@ -65,6 +67,7 @@ export function configureSessionSecurity(devServerUrl?: string): void {
         "img-src 'self' data: https:",
         "font-src 'self' data:",
         "connect-src 'self'",
+        "media-src 'self' file: blob:",
       ].join('; ');
     }
 
