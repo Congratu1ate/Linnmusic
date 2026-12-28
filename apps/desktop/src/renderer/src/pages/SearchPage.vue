@@ -143,6 +143,33 @@
           {{ availabilityLabel(track) }}
         </span>
       </div>
+
+      <div
+        v-if="externalSearchLinks.length > 0"
+        data-testid="search-external-links"
+        class="space-y-2 border-t border-[var(--border-subtle)] pt-3"
+      >
+        <p class="text-xs text-[var(--text-muted)]">
+          {{
+            appStore.isZh
+              ? '外部平台搜索入口（仅深链，external_only）'
+              : 'External platform search (deep link only, external_only)'
+          }}
+        </p>
+        <div class="flex flex-wrap gap-2">
+          <button
+            v-for="link in externalSearchLinks"
+            :key="link.platformId"
+            type="button"
+            :data-testid="`search-external-link-${link.platformId}`"
+            class="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] px-3 py-1 text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"
+            @click="openExternalLink(link)"
+          >
+            {{ platformLabel(link.platformId) }} ·
+            {{ appStore.isZh ? '外部打开' : 'Open externally' }}
+          </button>
+        </div>
+      </div>
     </GlassPanel>
   </div>
 </template>
@@ -156,6 +183,10 @@ import type {
   UnifiedTrack,
 } from '@linnmusic/shared';
 import { desktopBridge } from '../services/bridge';
+import {
+  buildOfficialSearchLinks,
+  type OfficialSearchLink,
+} from '../services/official-search-links';
 import { useAppStore } from '../stores/app.store';
 import { useLibraryStore } from '../stores/library.store';
 import { usePlayerStore } from '../stores/player.store';
@@ -186,6 +217,11 @@ const searched = ref(false);
 const resultItems = ref<UnifiedTrack[]>([]);
 const response = ref<AggregatedSearchResponse | null>(null);
 const lastNotice = ref<string | null>(null);
+const searchedKeyword = ref('');
+
+const externalSearchLinks = computed<OfficialSearchLink[]>(() =>
+  searched.value ? buildOfficialSearchLinks(searchedKeyword.value) : [],
+);
 
 const platformStatusView = computed<PlatformStatusView[]>(() => {
   const statuses = new Map<string, PlatformStatusEntry>(
@@ -242,6 +278,12 @@ function platformStatusDetail(
   status: PlatformStatusEntry | undefined,
   verificationStatus: PlatformStatusSummary['verificationStatus'],
 ): string {
+  if (platformId === 'netease' || platformId === 'kugou') {
+    if (status?.status === 'ok') {
+      return searchStatusDetail(status);
+    }
+    return appStore.isZh ? '仅深链（外部打开）' : 'Deep link only (external)';
+  }
   if (platformId === 'spotify') {
     if (status?.status === 'ok') {
       return searchStatusDetail(status);
@@ -278,7 +320,18 @@ function availabilityLabel(track: UnifiedTrack): string {
         ? '文件缺失/不可用'
         : 'Missing/unavailable';
   }
+  if (track.availability === 'external_only') {
+    return appStore.isZh ? '外部打开' : 'Open externally';
+  }
   return appStore.isZh ? '未接通' : 'Not connected';
+}
+
+async function openExternalLink(link: OfficialSearchLink): Promise<void> {
+  ipcNotice.value = null;
+  const res = await desktopBridge.openExternal(link.url);
+  if (!res.ok) {
+    ipcNotice.value = { code: res.error.code, message: res.error.message };
+  }
 }
 
 async function submitSearch(): Promise<void> {
@@ -295,12 +348,14 @@ async function submitSearch(): Promise<void> {
     if (!res.ok) {
       ipcNotice.value = { code: res.error.code, message: res.error.message };
       searched.value = false;
+      searchedKeyword.value = '';
       resultItems.value = [];
       response.value = null;
       return;
     }
     response.value = res.data;
     resultItems.value = res.data.items;
+    searchedKeyword.value = trimmed;
     searched.value = true;
   } finally {
     loading.value = false;
