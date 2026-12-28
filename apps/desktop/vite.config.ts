@@ -15,6 +15,10 @@ export default defineConfig({
         '../../packages/shared/src/contracts/ipc-channels.ts',
       ),
       '@linnmusic/shared': resolve(import.meta.dirname, '../../packages/shared/src/index.ts'),
+      '@linnmusic/player-core': resolve(
+        import.meta.dirname,
+        '../../packages/player-core/src/index.ts',
+      ),
     },
   },
   build: {

@@ -6,7 +6,7 @@
 
 ## 1. 架构目标与原则
 
-1. **严格进程隔离与最小权限**：Electron Renderer 保持沙箱化（`contextIsolation: true`、`nodeIntegration: false`、`sandbox: true`），严禁直接访问 Node.js、文件系统、MySQL 数据库、第三方平台密钥或未授权网络接口。
+1. **严格进程隔离与最小权限**：Electron Renderer 保持沙箱化（`contextIsolation: true`、`nodeIntegration: false`、`sandbox: true`），严禁直接访问 Node.js、文件系统、本地 SQLite 数据库、第三方平台密钥或未授权网络接口。
 2. **契约先行，模块解耦**：公共类型、错误处理与 IPC 协议集中在 `@linnmusic/shared`，由 Antigravity 与 DeepSeek Harness 共同维护；业务核心包拆分为独立工作区包，避免耦合。
 3. **混合播放与合规优先**：搜索能力、元数据与播放授权分离管理；不伪造平台数据，不绕过 DRM 或平台会员/地区限制。
 4. **Windows 优先，跨平台预留**：首发验证 Windows 10/11，窗口外观、应用路径、外部链接、凭据存储及构建配置均通过平台判断抽象封装，便于后续扩展 macOS 与 Linux。
@@ -29,7 +29,7 @@ packages/
 ├── platform-adapters/         # 平台适配器契约及各平台独立包（M2/M3，DeepSeek Harness）
 ├── player-core                # 播放状态机、队列与播放适配器（M1/M3，DeepSeek Harness）
 ├── library                    # 本地音乐扫描、收藏、歌单与历史（M1/M4，DeepSeek Harness）
-└── database                   # MySQL 存储与迁移（M1，DeepSeek Harness）
+└── database                   # 嵌入式 SQLite 存储与迁移（M1，node:sqlite）
 ```
 
 ## 3. 安全边界

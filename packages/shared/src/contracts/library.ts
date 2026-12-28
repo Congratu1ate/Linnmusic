@@ -11,6 +11,14 @@ export const LocalTrackMetaSchema = z.object({
   format: z.string().min(1),
   fileMissing: z.boolean().default(false),
   addedAt: z.string(),
+  // M1 scanner additions (all optional, backward compatible).
+  albumArtist: z.string().optional(),
+  genre: z.string().optional(),
+  year: z.number().int().positive().optional(),
+  trackNo: z.number().int().positive().optional(),
+  discNo: z.number().int().positive().optional(),
+  fileSizeBytes: z.number().int().nonnegative().optional(),
+  modifiedAt: z.string().optional(),
 });
 
 export type LocalTrackMeta = z.infer<typeof LocalTrackMetaSchema>;
@@ -50,3 +58,36 @@ export const LibraryOverviewSchema = z.object({
 });
 
 export type LibraryOverview = z.infer<typeof LibraryOverviewSchema>;
+
+// M1 persistence additions (backward compatible).
+export const SearchHistoryEntrySchema = z.object({
+  id: z.string().min(1),
+  keyword: z.string().min(1),
+  searchedAt: z.string(),
+});
+
+export type SearchHistoryEntry = z.infer<typeof SearchHistoryEntrySchema>;
+
+/**
+ * A stored track (favorite / playlist / history) plus, for local tracks
+ * known to the main-process index, the file: playback URL minted by the
+ * main process. The renderer never supplies paths to mint URLs from.
+ */
+export const TrackWithPlaybackSchema = z.object({
+  track: UnifiedTrackSchema,
+  playbackUrl: z.string().min(1).optional(),
+});
+
+export type TrackWithPlayback = z.infer<typeof TrackWithPlaybackSchema>;
+
+export const FavoriteWithPlaybackSchema = FavoriteEntrySchema.extend({
+  playbackUrl: z.string().min(1).optional(),
+});
+
+export type FavoriteWithPlayback = z.infer<typeof FavoriteWithPlaybackSchema>;
+
+export const HistoryWithPlaybackSchema = HistoryEntrySchema.extend({
+  playbackUrl: z.string().min(1).optional(),
+});
+
+export type HistoryWithPlayback = z.infer<typeof HistoryWithPlaybackSchema>;

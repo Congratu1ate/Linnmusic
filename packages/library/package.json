@@ -18,7 +18,8 @@
   },
   "dependencies": {
     "@linnmusic/database": "workspace:*",
-    "@linnmusic/shared": "workspace:*"
+    "@linnmusic/shared": "workspace:*",
+    "music-metadata": "^13.9.0"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

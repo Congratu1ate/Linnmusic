@@ -4,7 +4,14 @@ import {
   type AppSettings,
   type AppSettingsPatch,
   type IpcResult,
+  type FavoriteWithPlayback,
+  type HistoryWithPlayback,
   type LibraryOverview,
+  type LocalScanResult,
+  type Playlist,
+  type ScannedLocalTrack,
+  type SearchHistoryEntry,
+  type TrackWithPlayback,
   type LinnmusicBridgeApi,
   type PlatformStatusSummary,
   type PlayerState,
@@ -82,5 +89,105 @@ export const desktopBridge = {
   async getLibraryOverview(): Promise<IpcResult<LibraryOverview>> {
     const bridge = getBridge();
     return bridge ? bridge.library.getOverview() : unavailableResult();
+  },
+
+  async pickAndScanLocalFolders(): Promise<IpcResult<LocalScanResult>> {
+    const bridge = getBridge();
+    return bridge ? bridge.library.pickAndScanFolders() : unavailableResult();
+  },
+
+  async listLocalTracks(): Promise<IpcResult<ScannedLocalTrack[]>> {
+    const bridge = getBridge();
+    return bridge ? bridge.library.listLocalTracks() : unavailableResult();
+  },
+
+  async listFavorites(): Promise<IpcResult<FavoriteWithPlayback[]>> {
+    const bridge = getBridge();
+    return bridge ? bridge.library.listFavorites() : unavailableResult();
+  },
+
+  async toggleFavorite(track: UnifiedTrack): Promise<IpcResult<{ favorited: boolean }>> {
+    const bridge = getBridge();
+    return bridge ? bridge.library.toggleFavorite(track) : unavailableResult();
+  },
+
+  async listPlaylists(): Promise<IpcResult<Playlist[]>> {
+    const bridge = getBridge();
+    return bridge ? bridge.library.listPlaylists() : unavailableResult();
+  },
+
+  async createPlaylist(name: string, description?: string): Promise<IpcResult<Playlist>> {
+    const bridge = getBridge();
+    return bridge ? bridge.library.createPlaylist(name, description) : unavailableResult();
+  },
+
+  async renamePlaylist(
+    playlistId: string,
+    name: string,
+    description?: string,
+  ): Promise<IpcResult<Playlist>> {
+    const bridge = getBridge();
+    return bridge
+      ? bridge.library.renamePlaylist(playlistId, name, description)
+      : unavailableResult();
+  },
+
+  async deletePlaylist(playlistId: string): Promise<IpcResult<{ deleted: boolean }>> {
+    const bridge = getBridge();
+    return bridge ? bridge.library.deletePlaylist(playlistId) : unavailableResult();
+  },
+
+  async listPlaylistTracks(playlistId: string): Promise<IpcResult<TrackWithPlayback[]>> {
+    const bridge = getBridge();
+    return bridge ? bridge.library.listPlaylistTracks(playlistId) : unavailableResult();
+  },
+
+  async addToPlaylist(
+    playlistId: string,
+    track: UnifiedTrack,
+  ): Promise<IpcResult<{ added: boolean }>> {
+    const bridge = getBridge();
+    return bridge ? bridge.library.addToPlaylist(playlistId, track) : unavailableResult();
+  },
+
+  async removeFromPlaylist(
+    playlistId: string,
+    trackId: string,
+  ): Promise<IpcResult<{ removed: boolean }>> {
+    const bridge = getBridge();
+    return bridge ? bridge.library.removeFromPlaylist(playlistId, trackId) : unavailableResult();
+  },
+
+  async reorderPlaylist(
+    playlistId: string,
+    trackIds: string[],
+  ): Promise<IpcResult<{ reordered: boolean }>> {
+    const bridge = getBridge();
+    return bridge ? bridge.library.reorderPlaylist(playlistId, trackIds) : unavailableResult();
+  },
+
+  async listHistory(limit?: number): Promise<IpcResult<HistoryWithPlayback[]>> {
+    const bridge = getBridge();
+    return bridge ? bridge.library.listHistory(limit) : unavailableResult();
+  },
+
+  async recordPlay(track: UnifiedTrack): Promise<IpcResult<{ recorded: boolean }>> {
+    const bridge = getBridge();
+    return bridge ? bridge.library.recordPlay(track) : unavailableResult();
+  },
+
+  async listSearchHistory(): Promise<IpcResult<SearchHistoryEntry[]>> {
+    const bridge = getBridge();
+    return bridge ? bridge.library.listSearchHistory() : unavailableResult();
+  },
+
+  async recordSearch(keyword: string): Promise<IpcResult<SearchHistoryEntry>> {
+    const bridge = getBridge();
+    return bridge ? bridge.library.recordSearch(keyword) : unavailableResult();
+  },
+
+  async clearSearchHistory(): Promise<IpcResult<{ cleared: boolean }>> {
+    const bridge = getBridge();
+    return bridge ? bridge.library.clearSearchHistory() : unavailableResult();
   },
 };

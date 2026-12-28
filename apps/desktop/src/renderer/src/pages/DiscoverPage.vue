@@ -67,16 +67,16 @@
       </GlassPanel>
       <GlassPanel>
         <p class="text-xs text-[var(--text-muted)]">
-          {{ appStore.isZh ? '数据库状态 (MySQL)' : 'Database Engine (MySQL)' }}
+          {{ appStore.isZh ? '本地数据库 (SQLite)' : 'Local Database (SQLite)' }}
         </p>
         <p class="mt-2 text-sm font-medium text-[var(--text-secondary)]">
           {{
             appStore.libraryOverview.databaseReady
               ? appStore.isZh
-                ? '已连接'
+                ? '已就绪'
                 : 'Ready'
               : appStore.isZh
-                ? '待 M1 阶段接入'
+                ? '未就绪'
                 : 'Pending M1'
           }}
         </p>
