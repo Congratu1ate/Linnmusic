@@ -17,6 +17,7 @@
     "package:dir": "electron-builder --config electron-builder.yml --dir"
   },
   "dependencies": {
+    "@linnmusic/adapter-spotify": "workspace:*",
     "@linnmusic/database": "workspace:*",
     "@linnmusic/library": "workspace:*",
     "@linnmusic/player-core": "workspace:*",

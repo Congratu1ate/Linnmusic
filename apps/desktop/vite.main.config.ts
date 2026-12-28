@@ -17,6 +17,14 @@ export default defineConfig({
     // `parseFile` always throws) instead of the Node entry (`lib/index.js`).
     conditions: ['node', 'module', 'import', 'default', 'development|production'],
     alias: {
+      '@linnmusic/adapter-spotify': resolve(
+        import.meta.dirname,
+        '../../packages/platform-adapters/spotify/src/index.ts',
+      ),
+      '@linnmusic/adapter-contract': resolve(
+        import.meta.dirname,
+        '../../packages/platform-adapters/adapter-contract/src/index.ts',
+      ),
       '@linnmusic/shared/ipc-channels': resolve(
         import.meta.dirname,
         '../../packages/shared/src/contracts/ipc-channels.ts',

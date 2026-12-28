@@ -149,7 +149,12 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
-import type { AggregatedSearchResponse, TrackWithPlayback, UnifiedTrack } from '@linnmusic/shared';
+import type {
+  AggregatedSearchResponse,
+  PlatformStatusSummary,
+  TrackWithPlayback,
+  UnifiedTrack,
+} from '@linnmusic/shared';
 import { desktopBridge } from '../services/bridge';
 import { useAppStore } from '../stores/app.store';
 import { useLibraryStore } from '../stores/library.store';
@@ -200,13 +205,7 @@ const platformStatusView = computed<PlatformStatusView[]>(() => {
     view.push({
       id: platform.id,
       label: platform.name,
-      detail: status
-        ? searchStatusDetail(status)
-        : platform.verificationStatus === 'unverified'
-          ? appStore.isZh
-            ? '未接通（未核验）'
-            : 'Not connected (unverified)'
-          : '未接通',
+      detail: platformStatusDetail(platform.id, status, platform.verificationStatus),
       available: status ? status.status === 'ok' : false,
     });
   }
@@ -236,6 +235,33 @@ function searchStatusDetail(status: PlatformStatusEntry): string {
     default:
       return status.status;
   }
+}
+
+function platformStatusDetail(
+  platformId: string,
+  status: PlatformStatusEntry | undefined,
+  verificationStatus: PlatformStatusSummary['verificationStatus'],
+): string {
+  if (platformId === 'spotify') {
+    if (status?.status === 'ok') {
+      return searchStatusDetail(status);
+    }
+    if (status?.status === 'unsupported' || status?.status === 'unauthorized') {
+      return appStore.isZh
+        ? '未接通（待配置/授权）'
+        : 'Not connected (configuration/authorization required)';
+    }
+    if (!status) {
+      return appStore.isZh ? '未接通（待配置）' : 'Not connected (configuration required)';
+    }
+  }
+  if (status) {
+    return searchStatusDetail(status);
+  }
+  if (verificationStatus === 'unverified') {
+    return appStore.isZh ? '未接通（未核验）' : 'Not connected (unverified)';
+  }
+  return appStore.isZh ? '未接通' : 'Not connected';
 }
 
 function canPlayLocally(track: UnifiedTrack): boolean {
