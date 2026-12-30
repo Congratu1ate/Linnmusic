@@ -71,5 +71,6 @@ pnpm install
    ```
 2. **IDE 终端中启动 Electron 却只以 Node 模式退出**：
    检查是否存在环境变量 `ELECTRON_RUN_AS_NODE=1`。`apps/desktop/scripts/dev.mjs` 与 `tests/e2e/desktop-launch.spec.ts` 已自动剔除该变量；若手动执行 `electron .`，请先运行 `Remove-Item Env:ELECTRON_RUN_AS_NODE -ErrorAction SilentlyContinue`。
+   同一个变量也会让打包后的 `Linnmusic.exe` 以 Node 模式静默退出（exit 0、无任何输出）。打包产物请用 `pnpm verify:packaged` 验证：该脚本会在子进程环境中剔除 `ELECTRON_RUN_AS_NODE`，启动产物并断言其存活 10 秒后清理进程；或手动移除该环境变量后再启动产物。
 3. **Playwright 提示缺少浏览器**：
    本项目 E2E 测试通过 Playwright `_electron.launch` 直接启动本地 `node_modules` 中的 Electron，无需执行 `playwright install` 下载额外浏览器内核。
