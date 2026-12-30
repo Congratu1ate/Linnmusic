@@ -10,6 +10,10 @@ import {
   type ThemeMode,
 } from '@linnmusic/shared';
 import { desktopBridge } from '../services/bridge';
+import {
+  normalizeSearchPlatforms,
+  togglePlatformPreference,
+} from '../services/settings-preferences';
 
 interface AppStoreState {
   initialized: boolean;
@@ -115,6 +119,22 @@ export const useAppStore = defineStore('app', {
 
     async setReducedMotion(reducedMotion: boolean): Promise<void> {
       await this.updateSettings({ reducedMotion });
+    },
+
+    async setMinimizeToTray(minimizeToTray: boolean): Promise<void> {
+      await this.updateSettings({ minimizeToTray });
+    },
+
+    async setDefaultSearchPlatforms(platforms: string[]): Promise<void> {
+      await this.updateSettings({
+        defaultSearchPlatforms: normalizeSearchPlatforms(platforms),
+      });
+    },
+
+    async toggleDefaultSearchPlatform(platformId: string): Promise<void> {
+      await this.setDefaultSearchPlatforms(
+        togglePlatformPreference(this.settings.defaultSearchPlatforms, platformId),
+      );
     },
 
     toggleRightPanel(): void {

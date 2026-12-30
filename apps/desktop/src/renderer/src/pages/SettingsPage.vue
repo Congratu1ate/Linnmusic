@@ -95,7 +95,7 @@
           </div>
         </div>
 
-        <div class="flex items-center justify-between">
+        <div class="flex items-center justify-between border-b border-[var(--border-subtle)] pb-4">
           <div>
             <p class="text-sm font-medium text-[var(--text-primary)]">
               {{ appStore.isZh ? '减少动态效果' : 'Reduced Motion' }}
@@ -121,6 +121,69 @@
           >
             {{ appStore.settings.reducedMotion ? 'ON' : 'OFF' }}
           </button>
+        </div>
+
+        <div class="flex items-center justify-between border-b border-[var(--border-subtle)] pb-4">
+          <div>
+            <p class="text-sm font-medium text-[var(--text-primary)]">
+              {{ appStore.isZh ? '最小化到系统托盘' : 'Minimize to Tray' }}
+            </p>
+            <p class="text-xs text-[var(--text-muted)]">
+              {{
+                appStore.isZh
+                  ? '偏好已持久化；托盘驻留行为将在后续版本接入'
+                  : 'Preference is persisted; tray behavior arrives in a later milestone'
+              }}
+            </p>
+          </div>
+          <button
+            type="button"
+            data-testid="settings-minimize-to-tray"
+            class="rounded-[var(--radius-sm)] border px-3 py-1.5 text-xs font-medium transition-colors"
+            :class="
+              appStore.settings.minimizeToTray
+                ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--accent-primary)]'
+                : 'border-[var(--border-subtle)] text-[var(--text-secondary)]'
+            "
+            @click="appStore.setMinimizeToTray(!appStore.settings.minimizeToTray)"
+          >
+            {{ appStore.settings.minimizeToTray ? 'ON' : 'OFF' }}
+          </button>
+        </div>
+
+        <div class="space-y-3">
+          <div>
+            <p class="text-sm font-medium text-[var(--text-primary)]">
+              {{ appStore.isZh ? '默认搜索平台' : 'Default Search Platforms' }}
+            </p>
+            <p class="text-xs text-[var(--text-muted)]">
+              {{
+                appStore.isZh
+                  ? '偏好已持久化；搜索执行器暂未消费该偏好'
+                  : 'Persisted; search execution does not consume this preference yet'
+              }}
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button
+              v-for="platform in appStore.platforms"
+              :key="platform.id"
+              type="button"
+              :data-testid="`settings-platform-${platform.id}`"
+              class="rounded-full border px-3 py-1 text-xs font-medium transition-colors"
+              :class="
+                appStore.settings.defaultSearchPlatforms.includes(platform.id)
+                  ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--accent-primary)]'
+                  : 'border-[var(--border-subtle)] text-[var(--text-secondary)]'
+              "
+              @click="appStore.toggleDefaultSearchPlatform(platform.id)"
+            >
+              {{ platform.name }}
+            </button>
+          </div>
+          <p v-if="appStore.platforms.length === 0" class="text-xs text-[var(--text-muted)]">
+            {{ appStore.isZh ? '暂无可选搜索平台。' : 'No search platforms available.' }}
+          </p>
         </div>
       </div>
     </GlassPanel>
