@@ -11,12 +11,29 @@ const nodeExternals = [
 
 export default defineConfig({
   resolve: {
+    // The main process is a Node runtime, not a browser. Vite defaults to
+    // browser conditions for non-SSR builds, which would resolve packages
+    // like `music-metadata` to their browser entry (`lib/core.js`, whose
+    // `parseFile` always throws) instead of the Node entry (`lib/index.js`).
+    conditions: ['node', 'module', 'import', 'default', 'development|production'],
     alias: {
+      '@linnmusic/adapter-spotify': resolve(
+        import.meta.dirname,
+        '../../packages/platform-adapters/spotify/src/index.ts',
+      ),
+      '@linnmusic/adapter-contract': resolve(
+        import.meta.dirname,
+        '../../packages/platform-adapters/adapter-contract/src/index.ts',
+      ),
       '@linnmusic/shared/ipc-channels': resolve(
         import.meta.dirname,
         '../../packages/shared/src/contracts/ipc-channels.ts',
       ),
       '@linnmusic/shared': resolve(import.meta.dirname, '../../packages/shared/src/index.ts'),
+      '@linnmusic/search-engine': resolve(
+        import.meta.dirname,
+        '../../packages/search-engine/src/index.ts',
+      ),
       '@linnmusic/library': resolve(import.meta.dirname, '../../packages/library/src/index.ts'),
       '@linnmusic/database': resolve(import.meta.dirname, '../../packages/database/src/index.ts'),
     },

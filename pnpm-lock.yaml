@@ -233,6 +233,9 @@ importers:
 
   apps/desktop:
     dependencies:
+      '@linnmusic/adapter-spotify':
+        specifier: workspace:*
+        version: link:../../packages/platform-adapters/spotify
       '@linnmusic/database':
         specifier: workspace:*
         version: link:../../packages/database
@@ -242,6 +245,9 @@ importers:
       '@linnmusic/player-core':
         specifier: workspace:*
         version: link:../../packages/player-core
+      '@linnmusic/search-engine':
+        specifier: workspace:*
+        version: link:../../packages/search-engine
       '@linnmusic/shared':
         specifier: workspace:*
         version: link:../../packages/shared
