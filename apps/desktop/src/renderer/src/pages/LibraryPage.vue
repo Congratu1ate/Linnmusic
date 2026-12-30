@@ -56,10 +56,22 @@
         <h2 class="text-base font-semibold text-[var(--text-primary)]">
           {{ appStore.isZh ? '我的收藏' : 'Favorites' }}
         </h2>
-        <StatusBadge
-          :label="overviewView.ready ? String(overviewView.favoritesCount) : '—'"
-          tone="neutral"
-        />
+        <div class="flex items-center gap-2">
+          <select
+            v-model="favoriteSort"
+            data-testid="favorite-sort"
+            :aria-label="appStore.isZh ? '收藏排序' : 'Sort favorites'"
+            class="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] px-2 py-1 text-xs text-[var(--text-secondary)]"
+          >
+            <option value="recent">{{ appStore.isZh ? '最近收藏' : 'Recently added' }}</option>
+            <option value="title">{{ appStore.isZh ? '按标题' : 'Title' }}</option>
+            <option value="artist">{{ appStore.isZh ? '按歌手' : 'Artist' }}</option>
+          </select>
+          <StatusBadge
+            :label="overviewView.ready ? String(overviewView.favoritesCount) : '—'"
+            tone="neutral"
+          />
+        </div>
       </div>
       <p
         v-if="!overviewView.ready"
@@ -76,14 +88,16 @@
         {{ appStore.isZh ? '还没有收藏，去本地音乐页点 ♡ 添加。' : 'No favorites yet.' }}
       </p>
       <div
-        v-for="(entry, index) in libraryStore.favorites"
+        v-for="(entry, index) in displayedFavorites"
         :key="entry.track.id"
         class="flex w-full items-center justify-between gap-3 rounded-[var(--radius-sm)] px-3 py-2 hover:bg-[var(--bg-hover)]"
       >
         <button
           type="button"
-          class="min-w-0 flex-1 text-left"
-          @click="playerStore.playStoredTracks(libraryStore.favorites, index)"
+          class="min-w-0 flex-1 text-left disabled:cursor-not-allowed disabled:opacity-60"
+          :disabled="!hasPlaybackUrl(entry)"
+          :data-testid="`favorite-play-${entry.track.id}`"
+          @click="playerStore.playStoredTracks(displayedFavorites, index)"
         >
           <span class="block truncate text-sm text-[var(--text-primary)]">
             {{ entry.track.title }}
@@ -109,18 +123,30 @@
     <GlassPanel class="space-y-2" data-testid="library-recent-history">
       <div class="flex items-center justify-between">
         <h2 class="text-base font-semibold text-[var(--text-primary)]">
-          {{ appStore.isZh ? '最近播放' : 'Recently Played' }}
+          {{ appStore.isZh ? '播放历史' : 'Play history' }}
         </h2>
-        <StatusBadge
-          :label="overviewView.ready ? String(overviewView.historyCount) : '—'"
-          tone="neutral"
-        />
+        <div class="flex items-center gap-2">
+          <select
+            v-model="historySort"
+            data-testid="history-sort"
+            :aria-label="appStore.isZh ? '播放历史排序' : 'Sort play history'"
+            class="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] px-2 py-1 text-xs text-[var(--text-secondary)]"
+          >
+            <option value="recent">{{ appStore.isZh ? '最近播放' : 'Most recent' }}</option>
+            <option value="title">{{ appStore.isZh ? '按标题' : 'Title' }}</option>
+            <option value="artist">{{ appStore.isZh ? '按歌手' : 'Artist' }}</option>
+          </select>
+          <StatusBadge
+            :label="overviewView.ready ? String(overviewView.historyCount) : '—'"
+            tone="neutral"
+          />
+        </div>
       </div>
       <p v-if="!overviewView.ready" class="text-sm text-[var(--text-muted)]">
         {{ appStore.isZh ? '数据库尚未就绪，暂时无法读取播放历史。' : 'Database not ready yet.' }}
       </p>
       <p
-        v-else-if="overviewView.recentHistory.length === 0"
+        v-else-if="libraryStore.history.length === 0"
         class="text-sm text-[var(--text-muted)]"
         data-testid="library-history-empty"
       >
@@ -130,12 +156,24 @@
             : 'No play history yet. Played tracks will appear here.'
         }}
       </p>
+      <p
+        v-if="overviewView.ready && overviewView.historyCount > libraryStore.history.length"
+        class="text-xs text-[var(--text-muted)]"
+      >
+        {{
+          appStore.isZh
+            ? `列表显示最近加载的 ${libraryStore.history.length} 条，历史总数 ${overviewView.historyCount} 条。`
+            : `Showing ${libraryStore.history.length} loaded entries of ${overviewView.historyCount} total.`
+        }}
+      </p>
       <button
-        v-for="(entry, index) in overviewView.recentHistory"
+        v-for="(entry, index) in displayedHistory"
         :key="entry.id"
         type="button"
-        class="flex w-full items-center justify-between gap-3 rounded-[var(--radius-sm)] px-3 py-2 text-left hover:bg-[var(--bg-hover)]"
-        @click="playerStore.playStoredTracks(overviewView.recentHistory, index)"
+        class="flex w-full items-center justify-between gap-3 rounded-[var(--radius-sm)] px-3 py-2 text-left hover:bg-[var(--bg-hover)] disabled:cursor-not-allowed disabled:opacity-60"
+        :disabled="!hasPlaybackUrl(entry)"
+        :data-testid="`history-play-${entry.id}`"
+        @click="playerStore.playStoredTracks(displayedHistory, index)"
       >
         <span class="min-w-0">
           <span class="block truncate text-sm text-[var(--text-primary)]">
@@ -143,6 +181,9 @@
           </span>
           <span class="block truncate text-xs text-[var(--text-muted)]">
             {{ entry.track.artists.join(', ') }}
+            <template v-if="!hasPlaybackUrl(entry)">
+              · {{ appStore.isZh ? '文件缺失' : 'missing' }}
+            </template>
           </span>
         </span>
         <span class="shrink-0 text-xs text-[var(--text-muted)] tabular-nums">
@@ -154,13 +195,20 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import GlassPanel from '../components/ui/GlassPanel.vue';
 import StatusBadge from '../components/ui/StatusBadge.vue';
 import { useAppStore } from '../stores/app.store';
 import { useLibraryStore } from '../stores/library.store';
 import { usePlayerStore } from '../stores/player.store';
 import { buildLibraryOverviewView, type LibraryOverviewStat } from '../services/library-overview';
+import {
+  hasPlaybackUrl,
+  sortFavorites,
+  sortHistory,
+  type FavoriteSortMode,
+  type HistorySortMode,
+} from '../services/library-lists';
 
 interface StatCard {
   key: LibraryOverviewStat['key'];
@@ -196,6 +244,8 @@ const STAT_CONTENT: Record<
 const appStore = useAppStore();
 const libraryStore = useLibraryStore();
 const playerStore = usePlayerStore();
+const favoriteSort = ref<FavoriteSortMode>('recent');
+const historySort = ref<HistorySortMode>('recent');
 
 onMounted(() => {
   void libraryStore.refreshAll();
@@ -204,6 +254,12 @@ onMounted(() => {
 const overviewView = computed(() =>
   buildLibraryOverviewView(libraryStore.overview, libraryStore.history),
 );
+
+const displayedFavorites = computed(() =>
+  sortFavorites(libraryStore.favorites, favoriteSort.value),
+);
+
+const displayedHistory = computed(() => sortHistory(libraryStore.history, historySort.value));
 
 const statCards = computed<StatCard[]>(() =>
   overviewView.value.stats.map((stat) => {

@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { nextTick } from 'vue';
 import { createPinia, setActivePinia } from 'pinia';
 import { mount } from '@vue/test-utils';
 import type { UnifiedTrack } from '@linnmusic/shared';
 import LibraryPage from '@/pages/LibraryPage.vue';
 import { useLibraryStore } from '@/stores/library.store';
+import { usePlayerStore } from '@/stores/player.store';
 
 const track: UnifiedTrack = {
   id: 'local:1',
@@ -78,5 +79,42 @@ describe('LibraryPage overview', () => {
 
     expect(wrapper.get('[data-testid="library-stat-localTracks"]').text()).toContain('1');
     expect(wrapper.get('[data-testid="library-recent-history"]').text()).toContain('Song 1');
+  });
+
+  it('disables missing favorites and sends playable ones to the player store', async () => {
+    const store = setupStore();
+    store.overview = {
+      favoritesCount: 2,
+      playlistsCount: 0,
+      localTracksCount: 2,
+      historyCount: 0,
+      databaseReady: true,
+    };
+    store.favorites = [
+      {
+        track,
+        favoritedAt: '2026-12-29T00:00:00.000Z',
+        playbackUrl: 'file:///C:/music/1.mp3',
+      },
+      {
+        track: { ...track, id: 'local:2', title: 'Song 2' },
+        favoritedAt: '2026-12-28T00:00:00.000Z',
+      },
+    ];
+    store.history = [];
+
+    const playerStore = usePlayerStore();
+    const playSpy = vi.spyOn(playerStore, 'playStoredTracks').mockImplementation(() => undefined);
+    const wrapper = mount(LibraryPage);
+    await nextTick();
+
+    const playableButton = wrapper.get('[data-testid="favorite-play-local:1"]');
+    const missingButton = wrapper.get('[data-testid="favorite-play-local:2"]');
+    expect(playableButton.attributes('disabled')).toBeUndefined();
+    expect(missingButton.attributes('disabled')).toBeDefined();
+
+    await playableButton.trigger('click');
+    expect(playSpy).toHaveBeenCalledTimes(1);
+    expect(playSpy.mock.calls[0]?.[1]).toBe(0);
   });
 });
