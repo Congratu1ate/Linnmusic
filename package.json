@@ -15,6 +15,7 @@
     "build:packages": "tsc -b",
     "build:desktop": "pnpm --filter @linnmusic/desktop build",
     "package:dir": "pnpm build && pnpm --filter @linnmusic/desktop package:dir",
+    "package:release": "pnpm build && pnpm --filter @linnmusic/desktop package:release",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",

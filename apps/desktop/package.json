@@ -14,7 +14,8 @@
     "typecheck:main": "tsc -p tsconfig.main.json --noEmit",
     "typecheck:preload": "tsc -p tsconfig.preload.json --noEmit",
     "typecheck:renderer": "vue-tsc -p tsconfig.renderer.json --noEmit",
-    "package:dir": "electron-builder --config electron-builder.yml --dir"
+    "package:dir": "electron-builder --config electron-builder.yml --dir",
+    "package:release": "electron-builder --config electron-builder.yml"
   },
   "dependencies": {
     "@linnmusic/adapter-spotify": "workspace:*",
