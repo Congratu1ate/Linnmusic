@@ -1,11 +1,23 @@
 <template>
   <div class="mx-auto max-w-5xl space-y-6" data-testid="page-playlists">
     <GlassPanel glass class="space-y-3">
-      <div class="flex items-center justify-between">
+      <div class="flex items-center justify-between gap-3">
         <h1 class="text-xl font-semibold text-[var(--text-primary)]">
           {{ appStore.isZh ? '个人歌单' : 'Playlists' }}
         </h1>
-        <StatusBadge :label="String(libraryStore.playlists.length)" tone="neutral" />
+        <div class="flex items-center gap-2">
+          <select
+            v-model="playlistSort"
+            data-testid="playlist-sort"
+            :aria-label="appStore.isZh ? '歌单排序' : 'Sort playlists'"
+            class="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] px-2 py-1 text-xs text-[var(--text-secondary)]"
+          >
+            <option value="recent">{{ appStore.isZh ? '最近更新' : 'Recently updated' }}</option>
+            <option value="name">{{ appStore.isZh ? '按名称' : 'Name' }}</option>
+            <option value="tracks">{{ appStore.isZh ? '按曲目数' : 'Track count' }}</option>
+          </select>
+          <StatusBadge :label="String(playlistCount)" tone="neutral" />
+        </div>
       </div>
       <form class="flex gap-2" @submit.prevent="create">
         <input
@@ -34,7 +46,7 @@
       </p>
     </GlassPanel>
 
-    <GlassPanel v-for="playlist in libraryStore.playlists" :key="playlist.id" class="space-y-2">
+    <GlassPanel v-for="playlist in sortedPlaylists" :key="playlist.id" class="space-y-2">
       <div class="flex flex-wrap items-center gap-2">
         <template v-if="editingId === playlist.id">
           <input
@@ -109,7 +121,9 @@
         >
           <button
             type="button"
-            class="min-w-0 flex-1 text-left"
+            class="min-w-0 flex-1 text-left disabled:cursor-not-allowed disabled:opacity-60"
+            :disabled="!hasPlaybackUrl(item)"
+            :data-testid="`playlist-track-play-${item.track.id}`"
             @click="
               playerStore.playStoredTracks(libraryStore.playlistTracks[playlist.id] ?? [], index)
             "
@@ -127,6 +141,7 @@
           <span class="flex shrink-0 items-center gap-2 text-sm text-[var(--text-muted)]">
             <button
               type="button"
+              :disabled="index === 0"
               :aria-label="appStore.isZh ? '上移' : 'Move up'"
               @click="libraryStore.movePlaylistTrack(playlist.id, item.track.id, -1)"
             >
@@ -134,6 +149,7 @@
             </button>
             <button
               type="button"
+              :disabled="index === (libraryStore.playlistTracks[playlist.id]?.length ?? 1) - 1"
               :aria-label="appStore.isZh ? '下移' : 'Move down'"
               @click="libraryStore.movePlaylistTrack(playlist.id, item.track.id, 1)"
             >
@@ -154,12 +170,13 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import GlassPanel from '../components/ui/GlassPanel.vue';
 import StatusBadge from '../components/ui/StatusBadge.vue';
 import { useAppStore } from '../stores/app.store';
 import { useLibraryStore } from '../stores/library.store';
 import { usePlayerStore } from '../stores/player.store';
+import { hasPlaybackUrl, sortPlaylists, type PlaylistSortMode } from '../services/library-lists';
 
 const appStore = useAppStore();
 const libraryStore = useLibraryStore();
@@ -169,6 +186,15 @@ const newName = ref('');
 const editingId = ref<string | null>(null);
 const editingName = ref('');
 const expandedId = ref<string | null>(null);
+const playlistSort = ref<PlaylistSortMode>('recent');
+
+const sortedPlaylists = computed(() => sortPlaylists(libraryStore.playlists, playlistSort.value));
+
+const playlistCount = computed(() =>
+  libraryStore.overview?.databaseReady
+    ? libraryStore.overview.playlistsCount
+    : libraryStore.playlists.length,
+);
 
 onMounted(() => {
   void libraryStore.refreshAll();
