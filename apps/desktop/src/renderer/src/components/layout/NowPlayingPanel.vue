@@ -41,6 +41,8 @@
       </p>
     </div>
 
+    <LyricsPanel class="mt-4 shrink-0" test-id="lyrics-now-playing" />
+
     <div class="mt-5 flex-1 space-y-3 border-t border-[var(--border-subtle)] pt-4">
       <div class="flex items-center justify-between text-xs text-[var(--text-secondary)]">
         <span>{{ appStore.isZh ? '播放队列' : 'Queue' }}</span>
@@ -62,6 +64,7 @@
 <script setup lang="ts">
 import { useAppStore } from '../../stores/app.store';
 import { usePlayerStore } from '../../stores/player.store';
+import LyricsPanel from '../LyricsPanel.vue';
 import StatusBadge from '../ui/StatusBadge.vue';
 
 const appStore = useAppStore();
