@@ -8,6 +8,9 @@ export type RepeatMode = z.infer<typeof RepeatModeSchema>;
 export const PlaybackEngineStatusSchema = z.enum(['idle', 'loading', 'playing', 'paused', 'error']);
 export type PlaybackEngineStatus = z.infer<typeof PlaybackEngineStatusSchema>;
 
+/** Default output volume used by both the player engine and persisted settings. */
+export const DEFAULT_PLAYER_VOLUME = 0.8;
+
 export const PlayResultStatusSchema = z.enum([
   'playing_embedded',
   'requires_external',
@@ -55,7 +58,7 @@ export function createInitialPlayerState(): PlayerState {
     currentTrack: null,
     positionMs: 0,
     durationMs: 0,
-    volume: 0.8,
+    volume: DEFAULT_PLAYER_VOLUME,
     muted: false,
     repeatMode: 'off',
     shuffle: false,

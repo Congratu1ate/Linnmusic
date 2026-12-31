@@ -116,6 +116,18 @@ test('restores persisted settings after a full Electron restart', async () => {
     await window.getByTestId('settings-launch-at-login').click();
     await expect(window.getByTestId('settings-launch-at-login')).toContainText('ON');
 
+    // Change player volume through the real slider input; the debounced saver
+    // must persist the latest value via the existing settings IPC.
+    const volumeSlider = window.getByTestId('player-volume');
+    await volumeSlider.evaluate((element) => {
+      const input = element as HTMLInputElement;
+      input.value = '37';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await expect
+      .poll(() => volumeSlider.evaluate((element) => (element as HTMLInputElement).value))
+      .toBe('37');
+
     // The settings file must be written inside the isolated userData root.
     await expect.poll(() => findSettingsFile(tempRoot), { timeout: 10_000 }).not.toBeNull();
     const settingsFile = findSettingsFile(tempRoot);
@@ -130,6 +142,9 @@ test('restores persisted settings after a full Electron restart', async () => {
     await expect
       .poll(() => readSettingsJson(settingsFile)?.launchAtLogin, { timeout: 10_000 })
       .toBe(true);
+    await expect
+      .poll(() => readSettingsJson(settingsFile)?.defaultVolume, { timeout: 10_000 })
+      .toBe(0.37);
 
     await app.close();
     app = null;
@@ -144,6 +159,13 @@ test('restores persisted settings after a full Electron restart', async () => {
     await expect(window.getByTestId('settings-minimize-to-tray')).toContainText('ON');
     await expect(window.getByTestId('settings-launch-at-login')).toContainText('ON');
     await expect(window.getByTestId('settings-theme-light')).toHaveClass(/accent-primary/);
+    await expect
+      .poll(() =>
+        window
+          .getByTestId('player-volume')
+          .evaluate((element) => (element as HTMLInputElement).value),
+      )
+      .toBe('37');
 
     await app.close();
     app = null;

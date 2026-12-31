@@ -28,6 +28,7 @@ describe('SettingsService persistence', () => {
       reducedMotion: true,
       minimizeToTray: true,
       launchAtLogin: true,
+      defaultVolume: 0.42,
       defaultSearchPlatforms: ['spotify', 'kugou'],
     });
     expect(updated).toMatchObject({
@@ -36,12 +37,14 @@ describe('SettingsService persistence', () => {
       reducedMotion: true,
       minimizeToTray: true,
       launchAtLogin: true,
+      defaultVolume: 0.42,
       defaultSearchPlatforms: ['spotify', 'kugou'],
     });
 
     const stored = JSON.parse(readFileSync(settingsPath, 'utf8')) as Record<string, unknown>;
     expect(stored.theme).toBe('light');
     expect(stored.launchAtLogin).toBe(true);
+    expect(stored.defaultVolume).toBe(0.42);
     expect(stored.defaultSearchPlatforms).toEqual(['spotify', 'kugou']);
 
     const second = new SettingsService({ filePath: settingsPath });
@@ -65,6 +68,7 @@ describe('SettingsService persistence', () => {
     await service.load();
     await expect(service.updateSettings({ theme: 'neon' as never })).rejects.toThrow();
     await expect(service.updateSettings({ launchAtLogin: 'yes' as never })).rejects.toThrow();
+    await expect(service.updateSettings({ defaultVolume: 1.5 as never })).rejects.toThrow();
     expect(await service.load()).toEqual(DEFAULT_APP_SETTINGS);
   });
 
@@ -81,15 +85,48 @@ describe('SettingsService persistence', () => {
     expect(await new SettingsService({ filePath: settingsPath }).load()).toEqual({
       ...legacy,
       launchAtLogin: false,
+      defaultVolume: 0.8,
     });
 
     writeFileSync(settingsPath, JSON.stringify({ ...legacy, launchAtLogin: 'yes' }), 'utf8');
     expect(await new SettingsService({ filePath: settingsPath }).load()).toEqual({
       ...legacy,
       launchAtLogin: false,
+      defaultVolume: 0.8,
     });
 
     writeFileSync(settingsPath, JSON.stringify({ ...legacy, launchAtLogin: true }), 'utf8');
     expect((await new SettingsService({ filePath: settingsPath }).load()).launchAtLogin).toBe(true);
+  });
+
+  it('normalizes missing or invalid defaultVolume in old or corrupted files to 0.8', async () => {
+    const legacy = {
+      theme: 'light',
+      locale: 'en-US',
+      reducedMotion: true,
+      minimizeToTray: true,
+      launchAtLogin: false,
+      defaultSearchPlatforms: ['spotify'],
+    };
+
+    writeFileSync(settingsPath, JSON.stringify(legacy), 'utf8');
+    expect(await new SettingsService({ filePath: settingsPath }).load()).toEqual({
+      ...legacy,
+      defaultVolume: 0.8,
+    });
+
+    for (const invalid of ['loud', 1.5, -0.2, null]) {
+      writeFileSync(settingsPath, JSON.stringify({ ...legacy, defaultVolume: invalid }), 'utf8');
+      expect((await new SettingsService({ filePath: settingsPath }).load()).defaultVolume).toBe(
+        0.8,
+      );
+    }
+
+    for (const valid of [0, 0.35, 1]) {
+      writeFileSync(settingsPath, JSON.stringify({ ...legacy, defaultVolume: valid }), 'utf8');
+      expect((await new SettingsService({ filePath: settingsPath }).load()).defaultVolume).toBe(
+        valid,
+      );
+    }
   });
 });
