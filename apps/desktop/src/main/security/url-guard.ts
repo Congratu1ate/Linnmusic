@@ -63,3 +63,29 @@ export function isTrustedRendererUrl(targetUrl: string, devServerUrl?: string): 
 
   return parsedTarget.protocol === 'file:';
 }
+
+export interface IpcValidationFailure {
+  ok: false;
+  reason: string;
+}
+
+export interface IpcValidationSuccess {
+  ok: true;
+}
+
+/**
+ * Verifies that an IPC sender frame URL belongs to the trusted renderer origin.
+ * Kept Electron-free so it can be unit-tested without loading the Electron runtime.
+ */
+export function verifySenderFrameUrl(
+  senderUrl: string | undefined,
+  devServerUrl?: string,
+): IpcValidationSuccess | IpcValidationFailure {
+  if (!senderUrl) {
+    return { ok: false, reason: 'Missing IPC sender frame URL.' };
+  }
+  if (!isTrustedRendererUrl(senderUrl, devServerUrl)) {
+    return { ok: false, reason: `Untrusted IPC sender origin: ${senderUrl}` };
+  }
+  return { ok: true };
+}

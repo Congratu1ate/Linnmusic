@@ -1,6 +1,5 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
-import { app } from 'electron';
 import {
   AppSettingsSchema,
   DEFAULT_APP_SETTINGS,
@@ -26,8 +25,12 @@ export class SettingsService {
     this.filePathOverride = options.filePath;
   }
 
-  private getFilePath(): string {
-    return this.filePathOverride ?? join(app.getPath('userData'), 'linnmusic-settings.json');
+  private async getFilePath(): Promise<string> {
+    if (this.filePathOverride) return this.filePathOverride;
+    // Imported lazily so unit tests using an explicit filePath never load the
+    // Electron runtime (whose binary is downloaded on demand in CI).
+    const { app } = await import('electron');
+    return join(app.getPath('userData'), 'linnmusic-settings.json');
   }
 
   async load(): Promise<AppSettings> {
@@ -35,7 +38,7 @@ export class SettingsService {
       return this.cached;
     }
     try {
-      const raw = await readFile(this.getFilePath(), 'utf8');
+      const raw = await readFile(await this.getFilePath(), 'utf8');
       const parsedJson: unknown = JSON.parse(raw);
       const parsed = AppSettingsSchema.safeParse(parsedJson);
       this.cached = parsed.success ? parsed.data : { ...DEFAULT_APP_SETTINGS };
@@ -66,7 +69,7 @@ export class SettingsService {
       ...patch,
     });
     this.cached = candidate;
-    const targetPath = this.getFilePath();
+    const targetPath = await this.getFilePath();
     await mkdir(dirname(targetPath), { recursive: true });
     await writeFile(targetPath, JSON.stringify(candidate, null, 2), 'utf8');
     return candidate;

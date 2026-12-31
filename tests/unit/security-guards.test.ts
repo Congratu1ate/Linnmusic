@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import {
   isTrustedRendererUrl,
   validateExternalUrl,
+  verifySenderFrameUrl,
 } from '../../apps/desktop/src/main/security/url-guard';
-import { verifySenderFrameUrl } from '../../apps/desktop/src/main/security/ipc-guard';
 
 describe('Main security guards', () => {
   it('accepts strict https external URLs', () => {
