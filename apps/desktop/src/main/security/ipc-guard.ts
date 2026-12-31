@@ -8,29 +8,10 @@ import {
   type IpcChannel,
   type IpcResult,
 } from '@linnmusic/shared';
-import { isTrustedRendererUrl } from './url-guard';
+import { verifySenderFrameUrl } from './url-guard';
 
-export interface IpcValidationFailure {
-  ok: false;
-  reason: string;
-}
-
-export interface IpcValidationSuccess {
-  ok: true;
-}
-
-export function verifySenderFrameUrl(
-  senderUrl: string | undefined,
-  devServerUrl?: string,
-): IpcValidationSuccess | IpcValidationFailure {
-  if (!senderUrl) {
-    return { ok: false, reason: 'Missing IPC sender frame URL.' };
-  }
-  if (!isTrustedRendererUrl(senderUrl, devServerUrl)) {
-    return { ok: false, reason: `Untrusted IPC sender origin: ${senderUrl}` };
-  }
-  return { ok: true };
-}
+export { verifySenderFrameUrl } from './url-guard';
+export type { IpcValidationFailure, IpcValidationSuccess } from './url-guard';
 
 export function registerValidatedIpcHandler<TSchema extends z.ZodTypeAny, TOutput>(
   channel: IpcChannel,
