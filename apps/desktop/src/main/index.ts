@@ -1,6 +1,7 @@
 import { app, BrowserWindow } from 'electron';
 import { closeToTrayController } from './close-to-tray';
 import { registerAllIpcHandlers } from './ipc';
+import { applyLaunchAtLoginPreference } from './launch-at-login-runtime';
 import { planSecondInstanceActivation } from './second-instance';
 import { closeDatabase, getDatabase } from './services/database.service';
 import { settingsService } from './services/settings.service';
@@ -80,6 +81,7 @@ async function bootstrap(): Promise<void> {
   registerAllIpcHandlers(getMainWindow);
 
   const settings = await settingsService.load();
+  applyLaunchAtLoginPreference(settings.launchAtLogin);
   const windowState = windowStateService.load();
   mainWindow = await createMainWindow(settings.theme, windowState);
   syncAppTray(settings.minimizeToTray, getMainWindow);

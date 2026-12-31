@@ -27,6 +27,7 @@ describe('SettingsService persistence', () => {
       locale: 'en-US',
       reducedMotion: true,
       minimizeToTray: true,
+      launchAtLogin: true,
       defaultSearchPlatforms: ['spotify', 'kugou'],
     });
     expect(updated).toMatchObject({
@@ -34,11 +35,13 @@ describe('SettingsService persistence', () => {
       locale: 'en-US',
       reducedMotion: true,
       minimizeToTray: true,
+      launchAtLogin: true,
       defaultSearchPlatforms: ['spotify', 'kugou'],
     });
 
     const stored = JSON.parse(readFileSync(settingsPath, 'utf8')) as Record<string, unknown>;
     expect(stored.theme).toBe('light');
+    expect(stored.launchAtLogin).toBe(true);
     expect(stored.defaultSearchPlatforms).toEqual(['spotify', 'kugou']);
 
     const second = new SettingsService({ filePath: settingsPath });
@@ -61,6 +64,32 @@ describe('SettingsService persistence', () => {
     const service = new SettingsService({ filePath: settingsPath });
     await service.load();
     await expect(service.updateSettings({ theme: 'neon' as never })).rejects.toThrow();
+    await expect(service.updateSettings({ launchAtLogin: 'yes' as never })).rejects.toThrow();
     expect(await service.load()).toEqual(DEFAULT_APP_SETTINGS);
+  });
+
+  it('normalizes missing or invalid launchAtLogin in old or corrupted files to false', async () => {
+    const legacy = {
+      theme: 'light',
+      locale: 'en-US',
+      reducedMotion: true,
+      minimizeToTray: true,
+      defaultSearchPlatforms: ['spotify'],
+    };
+
+    writeFileSync(settingsPath, JSON.stringify(legacy), 'utf8');
+    expect(await new SettingsService({ filePath: settingsPath }).load()).toEqual({
+      ...legacy,
+      launchAtLogin: false,
+    });
+
+    writeFileSync(settingsPath, JSON.stringify({ ...legacy, launchAtLogin: 'yes' }), 'utf8');
+    expect(await new SettingsService({ filePath: settingsPath }).load()).toEqual({
+      ...legacy,
+      launchAtLogin: false,
+    });
+
+    writeFileSync(settingsPath, JSON.stringify({ ...legacy, launchAtLogin: true }), 'utf8');
+    expect((await new SettingsService({ filePath: settingsPath }).load()).launchAtLogin).toBe(true);
   });
 });

@@ -3,6 +3,7 @@ import { dirname, join } from 'node:path';
 import {
   AppSettingsSchema,
   DEFAULT_APP_SETTINGS,
+  normalizePersistedSettings,
   type AppSettings,
   type AppSettingsPatch,
 } from '@linnmusic/shared';
@@ -40,7 +41,7 @@ export class SettingsService {
     try {
       const raw = await readFile(await this.getFilePath(), 'utf8');
       const parsedJson: unknown = JSON.parse(raw);
-      const parsed = AppSettingsSchema.safeParse(parsedJson);
+      const parsed = AppSettingsSchema.safeParse(normalizePersistedSettings(parsedJson));
       this.cached = parsed.success ? parsed.data : { ...DEFAULT_APP_SETTINGS };
     } catch {
       this.cached = { ...DEFAULT_APP_SETTINGS };
