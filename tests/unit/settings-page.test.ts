@@ -55,5 +55,33 @@ describe('SettingsPage preference controls', () => {
     await wrapper.get('[data-testid="settings-platform-spotify"]').trigger('click');
     await nextTick();
     expect(store.settings.defaultSearchPlatforms).toEqual([]);
+
+    // About section must be honest while no system info is available.
+    expect(wrapper.get('[data-testid="about-version-app"]').text()).toContain('不可用');
+    expect(wrapper.get('[data-testid="about-version-electron"]').text()).toContain('不可用');
+    expect(wrapper.find('[data-testid="about-unavailable"]').exists()).toBe(true);
+
+    // With real IPC-provided system info, the About section shows those exact values.
+    store.systemInfo = {
+      appName: 'Linnmusic',
+      appVersion: '9.9.9',
+      platform: 'win32',
+      arch: 'x64',
+      electronVersion: '1.2.3',
+      nodeVersion: '4.5.6',
+      chromeVersion: '7.8.9',
+      security: {
+        contextIsolation: true,
+        nodeIntegration: false,
+        sandbox: true,
+        safeStorageAvailable: true,
+      },
+    };
+    await nextTick();
+    expect(wrapper.get('[data-testid="about-version-app"]').text()).toContain('9.9.9');
+    expect(wrapper.get('[data-testid="about-version-electron"]').text()).toContain('1.2.3');
+    expect(wrapper.get('[data-testid="about-version-chrome"]').text()).toContain('7.8.9');
+    expect(wrapper.get('[data-testid="about-version-node"]').text()).toContain('4.5.6');
+    expect(wrapper.find('[data-testid="about-unavailable"]').exists()).toBe(false);
   });
 });
