@@ -1,5 +1,6 @@
 import { app, BrowserWindow } from 'electron';
 import { closeToTrayController } from './close-to-tray';
+import { registerGlobalShortcuts, unregisterGlobalShortcuts } from './global-shortcuts-runtime';
 import { registerAllIpcHandlers } from './ipc';
 import { applyLaunchAtLoginPreference } from './launch-at-login-runtime';
 import { planSecondInstanceActivation } from './second-instance';
@@ -88,6 +89,7 @@ async function bootstrap(): Promise<void> {
   attachMinimizeToTray(mainWindow);
   attachCloseToTray(mainWindow);
   windowStateService.track(mainWindow);
+  registerGlobalShortcuts(getMainWindow);
 
   mainWindow.on('closed', () => {
     mainWindow = null;
@@ -117,6 +119,10 @@ async function bootstrap(): Promise<void> {
     windowStateService.flush();
     closeDatabase();
     destroyAppTray();
+  });
+
+  app.on('will-quit', () => {
+    unregisterGlobalShortcuts();
   });
 
   app.on('window-all-closed', () => {

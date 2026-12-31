@@ -3,6 +3,7 @@ import {
   type AggregatedSearchResponse,
   type AppSettings,
   type AppSettingsPatch,
+  type GlobalShortcutAction,
   type IpcResult,
   type FavoriteWithPlayback,
   type HistoryWithPlayback,
@@ -84,6 +85,12 @@ export const desktopBridge = {
   async playTrack(track: UnifiedTrack): Promise<IpcResult<PlayResult>> {
     const bridge = getBridge();
     return bridge ? bridge.player.playTrack(track) : unavailableResult();
+  },
+
+  onGlobalShortcut(callback: (action: GlobalShortcutAction) => void): () => void {
+    const bridge = getBridge();
+    if (!bridge) return () => {};
+    return bridge.player.onGlobalShortcut(callback);
   },
 
   async getLibraryOverview(): Promise<IpcResult<LibraryOverview>> {

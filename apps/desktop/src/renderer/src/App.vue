@@ -4,16 +4,32 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted } from 'vue';
+import { onBeforeUnmount, onMounted } from 'vue';
 import AppShell from './components/layout/AppShell.vue';
 import MediaSessionBridge from './components/MediaSessionBridge.vue';
 import { useAppStore } from './stores/app.store';
 import { usePlayerStore } from './stores/player.store';
+import { desktopBridge } from './services/bridge';
 
 const appStore = useAppStore();
 const playerStore = usePlayerStore();
+let unsubscribeGlobalShortcuts: (() => void) | null = null;
 
 onMounted(async () => {
+  unsubscribeGlobalShortcuts = desktopBridge.onGlobalShortcut((action) => {
+    if (action === 'play-pause') {
+      playerStore.togglePlay();
+    } else if (action === 'previous') {
+      playerStore.previous();
+    } else {
+      playerStore.next();
+    }
+  });
   await Promise.all([appStore.initialize(), playerStore.syncFromMain()]);
+});
+
+onBeforeUnmount(() => {
+  unsubscribeGlobalShortcuts?.();
+  unsubscribeGlobalShortcuts = null;
 });
 </script>
