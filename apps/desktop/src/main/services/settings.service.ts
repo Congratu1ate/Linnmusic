@@ -12,12 +12,22 @@ import {
  * Persists non-sensitive user preferences (theme, locale, layout preferences).
  * Secrets/credentials must never be stored in this file.
  */
+export interface SettingsServiceOptions {
+  /** Explicit settings file path; defaults to <userData>/linnmusic-settings.json. */
+  readonly filePath?: string;
+}
+
 export class SettingsService {
   private cached: AppSettings = { ...DEFAULT_APP_SETTINGS };
   private loaded = false;
+  private readonly filePathOverride: string | undefined;
+
+  constructor(options: SettingsServiceOptions = {}) {
+    this.filePathOverride = options.filePath;
+  }
 
   private getFilePath(): string {
-    return join(app.getPath('userData'), 'linnmusic-settings.json');
+    return this.filePathOverride ?? join(app.getPath('userData'), 'linnmusic-settings.json');
   }
 
   async load(): Promise<AppSettings> {
