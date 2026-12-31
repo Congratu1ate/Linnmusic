@@ -69,6 +69,27 @@ test('launches Electron desktop shell with secure IPC and design system', async 
     });
     await expect(window.getByTestId('global-player-bar')).toContainText('队列为空');
 
+    // In-app shortcuts handle Space/ArrowLeft/ArrowRight outside editable fields
+    // and prevent the browser default (the player store actions run).
+    const shortcutPrevented = await window.evaluate(() => {
+      const results: Record<string, boolean> = {};
+      for (const key of [' ', 'ArrowLeft', 'ArrowRight']) {
+        const event = new KeyboardEvent('keydown', {
+          key,
+          bubbles: true,
+          cancelable: true,
+        });
+        document.body.dispatchEvent(event);
+        results[key] = event.defaultPrevented;
+      }
+      return results;
+    });
+    expect(shortcutPrevented).toEqual({
+      ' ': true,
+      ArrowLeft: true,
+      ArrowRight: true,
+    });
+
     // The lyrics area is visible and truthfully reports unavailability;
     // no lyric lines are fabricated or fetched from any lyrics provider.
     const lyricsPanel = window.getByTestId('lyrics-now-playing');
@@ -89,7 +110,12 @@ test('launches Electron desktop shell with secure IPC and design system', async 
     await expect(window.getByTestId('search-platform-status')).toContainText(
       /未接通|Not connected/,
     );
-    await window.getByTestId('search-input').fill('Test Song');
+    // Typing a space inside the search input must not be intercepted by shortcuts.
+    const searchInput = window.getByTestId('search-input');
+    await searchInput.fill('Test');
+    await searchInput.press('Space');
+    await expect(searchInput).toHaveValue('Test ');
+    await searchInput.fill('Test Song');
     await window.getByTestId('search-submit').click();
     await expect(window.getByTestId('search-results')).toBeVisible();
 

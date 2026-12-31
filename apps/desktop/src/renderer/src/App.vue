@@ -1,11 +1,13 @@
 <template>
   <AppShell />
   <MediaSessionBridge />
+  <KeyboardShortcutBridge />
 </template>
 
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted } from 'vue';
 import AppShell from './components/layout/AppShell.vue';
+import KeyboardShortcutBridge from './components/KeyboardShortcutBridge.vue';
 import MediaSessionBridge from './components/MediaSessionBridge.vue';
 import { useAppStore } from './stores/app.store';
 import { usePlayerStore } from './stores/player.store';
