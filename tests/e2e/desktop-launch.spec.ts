@@ -69,6 +69,15 @@ test('launches Electron desktop shell with secure IPC and design system', async 
     });
     await expect(window.getByTestId('global-player-bar')).toContainText('队列为空');
 
+    // The lyrics area is visible and truthfully reports unavailability;
+    // no lyric lines are fabricated or fetched from any lyrics provider.
+    const lyricsPanel = window.getByTestId('lyrics-now-playing');
+    await expect(lyricsPanel).toBeVisible();
+    await expect(lyricsPanel).toContainText(/歌词|Lyrics/);
+    await expect(lyricsPanel).toContainText(
+      /暂无播放中的曲目，歌词不可用。|No track is playing; lyrics are unavailable\./,
+    );
+
     // Verify Discover page loads platform capabilities from Main IPC
     await expect(window.getByTestId('page-discover')).toBeVisible();
     await expect(window.getByTestId('page-discover')).toContainText('Spotify');

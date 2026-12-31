@@ -31,10 +31,13 @@
         }}
       </p>
     </GlassPanel>
+
+    <LyricsPanel test-id="lyrics-player" />
   </div>
 </template>
 
 <script setup lang="ts">
+import LyricsPanel from '../components/LyricsPanel.vue';
 import GlassPanel from '../components/ui/GlassPanel.vue';
 import StatusBadge from '../components/ui/StatusBadge.vue';
 import { useAppStore } from '../stores/app.store';
