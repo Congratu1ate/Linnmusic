@@ -131,8 +131,8 @@
             <p class="text-xs text-[var(--text-muted)]">
               {{
                 appStore.isZh
-                  ? '偏好已持久化；托盘驻留行为将在后续版本接入'
-                  : 'Preference is persisted; tray behavior arrives in a later milestone'
+                  ? '最小化窗口时隐藏到系统托盘；托盘不可用时保持普通最小化'
+                  : 'Minimizing hides the window to the system tray; falls back to a normal minimize when the tray is unavailable'
               }}
             </p>
           </div>

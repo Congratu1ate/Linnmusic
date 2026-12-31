@@ -2,12 +2,23 @@ import { app, BrowserWindow } from 'electron';
 import { registerAllIpcHandlers } from './ipc';
 import { closeDatabase, getDatabase } from './services/database.service';
 import { settingsService } from './services/settings.service';
+import { destroyAppTray, isTrayAvailable, syncAppTray } from './tray';
 import { createMainWindow } from './window';
 
 let mainWindow: BrowserWindow | null = null;
 
 function getMainWindow(): BrowserWindow | null {
   return mainWindow;
+}
+
+function attachMinimizeToTray(window: BrowserWindow): void {
+  window.on('minimize', () => {
+    void settingsService.getSettings().then((current) => {
+      if (current.minimizeToTray && isTrayAvailable() && !window.isDestroyed()) {
+        window.hide();
+      }
+    });
+  });
 }
 
 async function bootstrap(): Promise<void> {
@@ -38,6 +49,8 @@ async function bootstrap(): Promise<void> {
 
   const settings = await settingsService.load();
   mainWindow = await createMainWindow(settings.theme);
+  syncAppTray(settings.minimizeToTray, getMainWindow);
+  attachMinimizeToTray(mainWindow);
 
   mainWindow.on('closed', () => {
     mainWindow = null;
@@ -48,6 +61,8 @@ async function bootstrap(): Promise<void> {
       void settingsService.load().then((current) =>
         createMainWindow(current.theme).then((win) => {
           mainWindow = win;
+          syncAppTray(current.minimizeToTray, getMainWindow);
+          attachMinimizeToTray(win);
           win.on('closed', () => {
             mainWindow = null;
           });
@@ -58,6 +73,7 @@ async function bootstrap(): Promise<void> {
 
   app.on('before-quit', () => {
     closeDatabase();
+    destroyAppTray();
   });
 
   app.on('window-all-closed', () => {

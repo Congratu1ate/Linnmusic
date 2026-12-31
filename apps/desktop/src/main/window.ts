@@ -1,7 +1,7 @@
-import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { app, BrowserWindow, session } from 'electron';
 import type { ThemeMode } from '@linnmusic/shared';
+import { resolveAppIconPath } from './app-icon';
 import { isTrustedRendererUrl } from './security/url-guard';
 
 export const SECURITY_BASELINE = {
@@ -13,13 +13,11 @@ export const SECURITY_BASELINE = {
 let cspConfigured = false;
 
 function getWindowIconPath(): string | undefined {
-  // Packaged builds copy the PNG via electron-builder extraResources;
-  // dev/e2e runs load it from the repository's build resources directory.
-  const candidates = [
-    resolve(process.resourcesPath, 'icon.png'),
-    resolve(app.getAppPath(), 'build', 'icon.png'),
-  ];
-  return candidates.find((candidate) => existsSync(candidate));
+  return resolveAppIconPath({
+    isPackaged: app.isPackaged,
+    resourcesPath: process.resourcesPath,
+    appPath: app.getAppPath(),
+  });
 }
 
 export function getTitleBarOverlayOptions(theme: ThemeMode): Electron.TitleBarOverlayOptions {

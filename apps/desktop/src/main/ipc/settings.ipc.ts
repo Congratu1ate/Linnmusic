@@ -2,6 +2,7 @@ import type { BrowserWindow } from 'electron';
 import { IPC_CHANNELS, IPC_REQUEST_SCHEMAS } from '@linnmusic/shared';
 import { registerValidatedIpcHandler, wrapSuccess } from '../security/ipc-guard';
 import { settingsService } from '../services/settings.service';
+import { syncAppTray } from '../tray';
 import { applyWindowThemeOverlay } from '../window';
 
 export function registerSettingsIpcHandlers(getMainWindow: () => BrowserWindow | null): void {
@@ -24,6 +25,9 @@ export function registerSettingsIpcHandlers(getMainWindow: () => BrowserWindow |
         if (win && !win.isDestroyed()) {
           applyWindowThemeOverlay(win, updated.theme);
         }
+      }
+      if (patch.minimizeToTray !== undefined) {
+        syncAppTray(updated.minimizeToTray, getMainWindow);
       }
       return wrapSuccess(updated);
     },
