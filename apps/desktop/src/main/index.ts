@@ -1,4 +1,5 @@
 import { app, BrowserWindow } from 'electron';
+import { closeToTrayController } from './close-to-tray';
 import { registerAllIpcHandlers } from './ipc';
 import { closeDatabase, getDatabase } from './services/database.service';
 import { settingsService } from './services/settings.service';
@@ -18,6 +19,19 @@ function attachMinimizeToTray(window: BrowserWindow): void {
         window.hide();
       }
     });
+  });
+}
+
+function attachCloseToTray(window: BrowserWindow): void {
+  window.on('close', (event) => {
+    const action = closeToTrayController.decide({
+      minimizeToTray: settingsService.getCurrentSettings().minimizeToTray,
+      trayAvailable: isTrayAvailable(),
+    });
+    if (action === 'hide-to-tray') {
+      event.preventDefault();
+      window.hide();
+    }
   });
 }
 
@@ -51,6 +65,7 @@ async function bootstrap(): Promise<void> {
   mainWindow = await createMainWindow(settings.theme);
   syncAppTray(settings.minimizeToTray, getMainWindow);
   attachMinimizeToTray(mainWindow);
+  attachCloseToTray(mainWindow);
 
   mainWindow.on('closed', () => {
     mainWindow = null;
@@ -63,6 +78,7 @@ async function bootstrap(): Promise<void> {
           mainWindow = win;
           syncAppTray(current.minimizeToTray, getMainWindow);
           attachMinimizeToTray(win);
+          attachCloseToTray(win);
           win.on('closed', () => {
             mainWindow = null;
           });
@@ -72,6 +88,9 @@ async function bootstrap(): Promise<void> {
   });
 
   app.on('before-quit', () => {
+    // Any application quit (including the tray menu "Quit" and OS shutdown)
+    // must not be intercepted by the close-to-tray handler.
+    closeToTrayController.requestForceQuit();
     closeDatabase();
     destroyAppTray();
   });

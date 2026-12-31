@@ -1,5 +1,6 @@
 import { app, Menu, Tray, type BrowserWindow } from 'electron';
 import { resolveAppIconPath } from './app-icon';
+import { closeToTrayController } from './close-to-tray';
 
 let tray: Tray | null = null;
 
@@ -42,7 +43,14 @@ export function syncAppTray(enabled: boolean, getMainWindow: () => BrowserWindow
       Menu.buildFromTemplate([
         { label: '显示 Linnmusic', click: showWindow },
         { type: 'separator' },
-        { label: '退出', click: () => app.quit() },
+        {
+          label: '退出',
+          click: () => {
+            // Bypass the close-to-tray interception so "Quit" really exits.
+            closeToTrayController.requestForceQuit();
+            app.quit();
+          },
+        },
       ]),
     );
     created.on('click', showWindow);
