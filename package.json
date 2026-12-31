@@ -27,7 +27,8 @@
     "test:e2e": "playwright test",
     "verify:m0": "node scripts/verify-m0.mjs",
     "verify:packaged": "node scripts/verify-packaged.mjs",
-    "verify:installer": "node scripts/verify-installer.mjs"
+    "verify:installer": "node scripts/verify-installer.mjs",
+    "verify:portable": "node scripts/verify-portable.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
