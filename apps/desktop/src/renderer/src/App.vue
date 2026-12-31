@@ -12,6 +12,7 @@ import MediaSessionBridge from './components/MediaSessionBridge.vue';
 import { useAppStore } from './stores/app.store';
 import { usePlayerStore } from './stores/player.store';
 import { desktopBridge } from './services/bridge';
+import { restorePlayerVolume } from './services/volume-persistence';
 
 const appStore = useAppStore();
 const playerStore = usePlayerStore();
@@ -28,6 +29,7 @@ onMounted(async () => {
     }
   });
   await Promise.all([appStore.initialize(), playerStore.syncFromMain()]);
+  restorePlayerVolume(appStore.settings, playerStore);
 });
 
 onBeforeUnmount(() => {

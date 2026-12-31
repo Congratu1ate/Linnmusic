@@ -121,6 +121,7 @@
       </button>
       <input
         type="range"
+        data-testid="player-volume"
         min="0"
         max="100"
         :value="Math.round(playerStore.player.volume * 100)"
@@ -148,8 +149,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, onBeforeUnmount } from 'vue';
 import { useRouter } from 'vue-router';
+import { createDebouncedVolumeSaver } from '../../services/volume-persistence';
 import { useAppStore } from '../../stores/app.store';
 import { usePlayerStore } from '../../stores/player.store';
 import IconButton from '../ui/IconButton.vue';
@@ -157,6 +159,9 @@ import IconButton from '../ui/IconButton.vue';
 const router = useRouter();
 const appStore = useAppStore();
 const playerStore = usePlayerStore();
+const volumeSaver = createDebouncedVolumeSaver((defaultVolume) => {
+  void appStore.updateSettings({ defaultVolume });
+});
 
 const hasQueue = computed(() => playerStore.player.queueLength > 0);
 const currentTitle = computed(
@@ -194,6 +199,12 @@ function onSeek(event: Event): void {
 }
 
 function onVolume(event: Event): void {
-  playerStore.setVolume(Number((event.target as HTMLInputElement).value) / 100);
+  const volume = Number((event.target as HTMLInputElement).value) / 100;
+  playerStore.setVolume(volume);
+  volumeSaver.queue(volume);
 }
+
+onBeforeUnmount(() => {
+  volumeSaver.flush();
+});
 </script>
