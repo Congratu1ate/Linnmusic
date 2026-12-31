@@ -1,6 +1,6 @@
-import { contextBridge, ipcRenderer } from 'electron';
-import type { LinnmusicBridgeApi } from '@linnmusic/shared';
-import { IPC_CHANNELS } from '@linnmusic/shared/ipc-channels';
+import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron';
+import { GlobalShortcutEventPayloadSchema, type LinnmusicBridgeApi } from '@linnmusic/shared';
+import { IPC_CHANNELS, IPC_EVENTS } from '@linnmusic/shared/ipc-channels';
 
 const bridgeApi: LinnmusicBridgeApi = {
   system: {
@@ -23,6 +23,17 @@ const bridgeApi: LinnmusicBridgeApi = {
   player: {
     getState: () => ipcRenderer.invoke(IPC_CHANNELS.PLAYER_GET_STATE),
     playTrack: (track) => ipcRenderer.invoke(IPC_CHANNELS.PLAYER_PLAY_TRACK, { track }),
+    onGlobalShortcut: (callback) => {
+      const listener = (_event: IpcRendererEvent, payload: unknown): void => {
+        const parsed = GlobalShortcutEventPayloadSchema.safeParse(payload);
+        if (!parsed.success) return;
+        callback(parsed.data.action);
+      };
+      ipcRenderer.on(IPC_EVENTS.PLAYER_GLOBAL_SHORTCUT, listener);
+      return () => {
+        ipcRenderer.removeListener(IPC_EVENTS.PLAYER_GLOBAL_SHORTCUT, listener);
+      };
+    },
   },
   library: {
     getOverview: () => ipcRenderer.invoke(IPC_CHANNELS.LIBRARY_GET_OVERVIEW),

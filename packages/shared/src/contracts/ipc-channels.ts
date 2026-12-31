@@ -31,3 +31,10 @@ export const IPC_CHANNELS = {
 export type IpcChannel = (typeof IPC_CHANNELS)[keyof typeof IPC_CHANNELS];
 
 export const ALLOWED_IPC_CHANNELS: ReadonlySet<string> = new Set(Object.values(IPC_CHANNELS));
+
+/** Main -> renderer events. Kept separate from the invoke-request whitelist. */
+export const IPC_EVENTS = {
+  PLAYER_GLOBAL_SHORTCUT: 'player:globalShortcut',
+} as const;
+
+export type IpcEventChannel = (typeof IPC_EVENTS)[keyof typeof IPC_EVENTS];

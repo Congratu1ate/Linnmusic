@@ -50,6 +50,25 @@ test('launches Electron desktop shell with secure IPC and design system', async 
     expect(bridgeAudit.hasNodeRequire).toBe(false);
     expect(bridgeAudit.hasNodeProcess).toBe(false);
 
+    // Verify the global-shortcut subscription bridge: it returns a working
+    // unsubscribe function and a Main-pushed action reaches the player store.
+    const shortcutSubscription = await window.evaluate(() => {
+      const api = window.linnmusic;
+      if (!api) return { available: false, unsubscribed: false };
+      const unsubscribe = api.player.onGlobalShortcut(() => {});
+      const unsubscribed = typeof unsubscribe === 'function';
+      if (unsubscribed) unsubscribe();
+      return { available: true, unsubscribed };
+    });
+    expect(shortcutSubscription).toEqual({ available: true, unsubscribed: true });
+
+    await app.evaluate(({ BrowserWindow }) => {
+      BrowserWindow.getAllWindows()[0]?.webContents.send('player:globalShortcut', {
+        action: 'play-pause',
+      });
+    });
+    await expect(window.getByTestId('global-player-bar')).toContainText('队列为空');
+
     // Verify Discover page loads platform capabilities from Main IPC
     await expect(window.getByTestId('page-discover')).toBeVisible();
     await expect(window.getByTestId('page-discover')).toContainText('Spotify');

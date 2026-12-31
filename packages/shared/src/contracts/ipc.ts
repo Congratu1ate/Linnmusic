@@ -18,7 +18,13 @@ import { AppSettingsPatchSchema, ThemeModeSchema } from './settings';
 import type { UnifiedTrack } from './track';
 import { UnifiedTrackSchema } from './track';
 
-export { ALLOWED_IPC_CHANNELS, IPC_CHANNELS, type IpcChannel } from './ipc-channels';
+export {
+  ALLOWED_IPC_CHANNELS,
+  IPC_CHANNELS,
+  IPC_EVENTS,
+  type IpcChannel,
+  type IpcEventChannel,
+} from './ipc-channels';
 
 export const SystemInfoSchema = z.object({
   appName: z.string(),
@@ -49,6 +55,14 @@ export const SetTitleBarThemeRequestSchema = z.object({
 });
 
 export type SetTitleBarThemeRequest = z.infer<typeof SetTitleBarThemeRequestSchema>;
+
+export const GlobalShortcutActionSchema = z.enum(['play-pause', 'previous', 'next']);
+export type GlobalShortcutAction = z.infer<typeof GlobalShortcutActionSchema>;
+
+export const GlobalShortcutEventPayloadSchema = z.object({
+  action: GlobalShortcutActionSchema,
+});
+export type GlobalShortcutEventPayload = z.infer<typeof GlobalShortcutEventPayloadSchema>;
 
 export const SearchQueryRequestSchema = z.object({
   keyword: z.string().trim().min(1).max(200),
@@ -163,6 +177,8 @@ export interface LinnmusicBridgeApi {
   readonly player: {
     getState(): Promise<IpcResult<PlayerState>>;
     playTrack(track: UnifiedTrack): Promise<IpcResult<PlayResult>>;
+    /** Main-process global shortcuts; returns an unsubscribe function. */
+    onGlobalShortcut(callback: (action: GlobalShortcutAction) => void): () => void;
   };
   readonly library: {
     getOverview(): Promise<IpcResult<LibraryOverview>>;
