@@ -3,6 +3,12 @@ import { app, BrowserWindow, session } from 'electron';
 import type { ThemeMode } from '@linnmusic/shared';
 import { resolveAppIconPath } from './app-icon';
 import { isTrustedRendererUrl } from './security/url-guard';
+import {
+  DEFAULT_WINDOW_STATE,
+  MIN_WINDOW_HEIGHT,
+  MIN_WINDOW_WIDTH,
+  type WindowState,
+} from './window-state';
 
 export const SECURITY_BASELINE = {
   contextIsolation: true,
@@ -89,7 +95,10 @@ export function configureSessionSecurity(devServerUrl?: string): void {
   });
 }
 
-export async function createMainWindow(initialTheme: ThemeMode = 'dark'): Promise<BrowserWindow> {
+export async function createMainWindow(
+  initialTheme: ThemeMode = 'dark',
+  windowState: WindowState = DEFAULT_WINDOW_STATE,
+): Promise<BrowserWindow> {
   const devServerUrl = process.env.VITE_DEV_SERVER_URL;
   configureSessionSecurity(devServerUrl);
 
@@ -99,10 +108,13 @@ export async function createMainWindow(initialTheme: ThemeMode = 'dark'): Promis
   const isMac = process.platform === 'darwin';
 
   const mainWindow = new BrowserWindow({
-    width: 1280,
-    height: 820,
-    minWidth: 1024,
-    minHeight: 680,
+    ...(windowState.x !== undefined && windowState.y !== undefined
+      ? { x: windowState.x, y: windowState.y }
+      : {}),
+    width: windowState.width,
+    height: windowState.height,
+    minWidth: MIN_WINDOW_WIDTH,
+    minHeight: MIN_WINDOW_HEIGHT,
     show: false,
     backgroundColor: initialTheme === 'light' ? '#f5f6fa' : '#0b0d13',
     title: 'Linnmusic',
@@ -138,6 +150,9 @@ export async function createMainWindow(initialTheme: ThemeMode = 'dark'): Promis
   });
 
   mainWindow.once('ready-to-show', () => {
+    if (windowState.isMaximized) {
+      mainWindow.maximize();
+    }
     mainWindow.show();
   });
 

@@ -5,6 +5,7 @@ import { closeDatabase, getDatabase } from './services/database.service';
 import { settingsService } from './services/settings.service';
 import { destroyAppTray, isTrayAvailable, syncAppTray } from './tray';
 import { createMainWindow } from './window';
+import { windowStateService } from './window-state-service';
 
 let mainWindow: BrowserWindow | null = null;
 
@@ -62,10 +63,12 @@ async function bootstrap(): Promise<void> {
   registerAllIpcHandlers(getMainWindow);
 
   const settings = await settingsService.load();
-  mainWindow = await createMainWindow(settings.theme);
+  const windowState = windowStateService.load();
+  mainWindow = await createMainWindow(settings.theme, windowState);
   syncAppTray(settings.minimizeToTray, getMainWindow);
   attachMinimizeToTray(mainWindow);
   attachCloseToTray(mainWindow);
+  windowStateService.track(mainWindow);
 
   mainWindow.on('closed', () => {
     mainWindow = null;
@@ -74,11 +77,12 @@ async function bootstrap(): Promise<void> {
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) {
       void settingsService.load().then((current) =>
-        createMainWindow(current.theme).then((win) => {
+        createMainWindow(current.theme, windowStateService.getState()).then((win) => {
           mainWindow = win;
           syncAppTray(current.minimizeToTray, getMainWindow);
           attachMinimizeToTray(win);
           attachCloseToTray(win);
+          windowStateService.track(win);
           win.on('closed', () => {
             mainWindow = null;
           });
@@ -91,6 +95,7 @@ async function bootstrap(): Promise<void> {
     // Any application quit (including the tray menu "Quit" and OS shutdown)
     // must not be intercepted by the close-to-tray handler.
     closeToTrayController.requestForceQuit();
+    windowStateService.flush();
     closeDatabase();
     destroyAppTray();
   });
