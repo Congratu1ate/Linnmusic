@@ -50,6 +50,15 @@ export class SettingsService {
     return this.load();
   }
 
+  /**
+   * Synchronous snapshot of the last loaded/updated settings, for main-process
+   * lifecycle decisions (e.g. the window close handler) that cannot await.
+   * Returns defaults until load() has run.
+   */
+  getCurrentSettings(): AppSettings {
+    return this.cached;
+  }
+
   async updateSettings(patch: AppSettingsPatch): Promise<AppSettings> {
     const current = await this.load();
     const candidate = AppSettingsSchema.parse({
