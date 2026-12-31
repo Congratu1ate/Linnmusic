@@ -71,6 +71,20 @@ test('launches Electron desktop shell with secure IPC and design system', async 
     await expect(window.getByTestId('security-diagnostics')).toContainText('nodeIntegration=false');
     await expect(window.getByTestId('security-diagnostics')).toContainText('sandbox=true');
 
+    // Verify the About section renders the real versions provided by Main IPC.
+    const realVersions = await app.evaluate(({ app }) => ({
+      appVersion: app.getVersion(),
+      electron: process.versions.electron,
+      chrome: process.versions.chrome,
+      node: process.versions.node,
+    }));
+    const about = window.getByTestId('about-section');
+    await expect(about).toBeVisible();
+    await expect(window.getByTestId('about-version-app')).toContainText(realVersions.appVersion);
+    await expect(window.getByTestId('about-version-electron')).toContainText(realVersions.electron);
+    await expect(window.getByTestId('about-version-chrome')).toContainText(realVersions.chrome);
+    await expect(window.getByTestId('about-version-node')).toContainText(realVersions.node);
+
     await window.getByTestId('settings-theme-light').click();
     await expect(window.locator('html')).toHaveAttribute('data-theme', 'light');
     await window.getByTestId('settings-theme-dark').click();

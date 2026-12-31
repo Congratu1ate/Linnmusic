@@ -216,6 +216,41 @@
       </div>
     </GlassPanel>
 
+    <GlassPanel data-testid="about-section">
+      <h2 class="text-base font-semibold text-[var(--text-primary)]">
+        {{ appStore.isZh ? `关于 ${aboutAppName}` : `About ${aboutAppName}` }}
+      </h2>
+      <p class="mt-1 text-xs text-[var(--text-secondary)]">
+        {{
+          appStore.isZh
+            ? '以下版本号通过安全 IPC 从桌面主进程实时获取。'
+            : 'Version numbers are retrieved live from the desktop main process via secure IPC.'
+        }}
+      </p>
+      <div class="mt-4 grid gap-3 sm:grid-cols-2">
+        <div
+          v-for="row in aboutVersionRows"
+          :key="row.id"
+          :data-testid="`about-version-${row.id}`"
+          class="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] p-3"
+        >
+          <p class="text-xs text-[var(--text-muted)]">{{ row.label }}</p>
+          <p class="mt-1 font-mono text-sm text-[var(--text-primary)]">{{ row.value }}</p>
+        </div>
+      </div>
+      <p
+        v-if="!appStore.systemInfo"
+        data-testid="about-unavailable"
+        class="mt-3 text-xs text-[var(--text-muted)]"
+      >
+        {{
+          appStore.isZh
+            ? '版本信息不可用：未能通过安全 IPC 从主进程获取。'
+            : 'Version information unavailable: could not be retrieved from the main process via secure IPC.'
+        }}
+      </p>
+    </GlassPanel>
+
     <GlassPanel data-testid="security-diagnostics">
       <h2 class="text-base font-semibold text-[var(--text-primary)]">
         {{
@@ -276,8 +311,16 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue';
 import GlassPanel from '../components/ui/GlassPanel.vue';
+import { formatAboutVersionRows, normalizeAboutInfo } from '../services/about-info';
 import { useAppStore } from '../stores/app.store';
 
 const appStore = useAppStore();
+const aboutVersionRows = computed(() =>
+  formatAboutVersionRows(appStore.systemInfo, appStore.settings.locale),
+);
+const aboutAppName = computed(
+  () => normalizeAboutInfo(appStore.systemInfo)?.appName ?? 'Linnmusic',
+);
 </script>
