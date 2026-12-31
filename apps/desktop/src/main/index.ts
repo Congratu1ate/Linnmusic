@@ -1,6 +1,7 @@
 import { app, BrowserWindow } from 'electron';
 import { closeToTrayController } from './close-to-tray';
 import { registerAllIpcHandlers } from './ipc';
+import { planSecondInstanceActivation } from './second-instance';
 import { closeDatabase, getDatabase } from './services/database.service';
 import { settingsService } from './services/settings.service';
 import { destroyAppTray, isTrayAvailable, syncAppTray } from './tray';
@@ -36,6 +37,27 @@ function attachCloseToTray(window: BrowserWindow): void {
   });
 }
 
+/** Brings the existing main window to the front when a second instance starts. */
+function handleSecondInstance(): void {
+  const window = getMainWindow();
+  if (!window) return;
+  const actions = planSecondInstanceActivation({
+    exists: true,
+    isDestroyed: window.isDestroyed(),
+    isMinimized: window.isMinimized(),
+    isVisible: window.isVisible(),
+  });
+  for (const action of actions) {
+    if (action === 'restore') {
+      window.restore();
+    } else if (action === 'show') {
+      window.show();
+    } else {
+      window.focus();
+    }
+  }
+}
+
 async function bootstrap(): Promise<void> {
   // Ensure consistent AppUserModelId on Windows 10/11 for notifications & taskbar grouping
   if (process.platform === 'win32') {
@@ -49,12 +71,7 @@ async function bootstrap(): Promise<void> {
   }
 
   app.on('second-instance', () => {
-    if (mainWindow) {
-      if (mainWindow.isMinimized()) {
-        mainWindow.restore();
-      }
-      mainWindow.focus();
-    }
+    handleSecondInstance();
   });
 
   await app.whenReady();
