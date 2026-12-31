@@ -225,13 +225,25 @@ export const usePlayerStore = defineStore('player', {
       this.loadCurrentTrack();
     },
 
-    togglePlay(): void {
+    /** Starts or resumes playback without pausing an already-playing track. */
+    play(): void {
       this.ensureAudio();
-      const state = engine.getState();
-      if (state.status === 'playing') {
-        engine.pause();
-      } else if (!engine.play()) {
+      if (!engine.play()) {
         this.lastNotice = '队列为空，先到本地音乐页扫描并选择歌曲。';
+      }
+    },
+
+    /** Pauses current playback without starting a paused track. */
+    pause(): void {
+      this.ensureAudio();
+      engine.pause();
+    },
+
+    togglePlay(): void {
+      if (engine.getState().status === 'playing') {
+        this.pause();
+      } else {
+        this.play();
       }
     },
 
