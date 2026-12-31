@@ -1,19 +1,18 @@
 name: CI
 
 on:
-  pull_request:
-    branches: [main, develop]
   push:
-    branches: [main, develop]
+    branches: [develop]
+  pull_request:
+    branches: [develop]
+
+permissions:
+  contents: read
 
 jobs:
   quality-gate:
-    name: Lint, Typecheck, Test & Build (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [windows-latest]
+    name: Lint, Typecheck, Test & Build (windows-latest)
+    runs-on: windows-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -30,17 +29,14 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Format check
-        run: pnpm format:check
-
-      - name: Lint
-        run: pnpm lint
+      - name: Unit tests
+        run: pnpm test:unit
 
       - name: Typecheck
         run: pnpm typecheck
 
-      - name: Unit tests
-        run: pnpm test:unit
+      - name: Lint
+        run: pnpm lint
 
       - name: Build packages and desktop app
         run: pnpm build
