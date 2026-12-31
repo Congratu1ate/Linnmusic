@@ -9,8 +9,12 @@ files:
   - dist-electron/main/**/*
   - dist-electron/preload/**/*
   - package.json
+extraResources:
+  - from: build/icon.png
+    to: icon.png
 asar: true
 win:
+  icon: build/icon.ico
   target:
     - target: nsis
       arch:
@@ -25,11 +29,13 @@ nsis:
   createDesktopShortcut: true
   createStartMenuShortcut: true
 mac:
+  icon: build/icon.png
   category: public.app-category.music
   target:
     - dmg
     - zip
 linux:
+  icon: build/icon.png
   category: AudioVideo
   target:
     - AppImage
