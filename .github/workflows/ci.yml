@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   quality-gate:
-    name: Lint, Typecheck, Test & Build (windows-latest)
+    name: Lint, Typecheck, Test, E2E & Build (windows-latest)
     runs-on: windows-latest
     steps:
       - name: Checkout repository
@@ -40,3 +40,6 @@ jobs:
 
       - name: Build packages and desktop app
         run: pnpm build
+
+      - name: End-to-end tests
+        run: pnpm test:e2e
