@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { app, BrowserWindow, session } from 'electron';
 import type { ThemeMode } from '@linnmusic/shared';
@@ -10,6 +11,16 @@ export const SECURITY_BASELINE = {
 } as const;
 
 let cspConfigured = false;
+
+function getWindowIconPath(): string | undefined {
+  // Packaged builds copy the PNG via electron-builder extraResources;
+  // dev/e2e runs load it from the repository's build resources directory.
+  const candidates = [
+    resolve(process.resourcesPath, 'icon.png'),
+    resolve(app.getAppPath(), 'build', 'icon.png'),
+  ];
+  return candidates.find((candidate) => existsSync(candidate));
+}
 
 export function getTitleBarOverlayOptions(theme: ThemeMode): Electron.TitleBarOverlayOptions {
   if (theme === 'light') {
@@ -85,6 +96,7 @@ export async function createMainWindow(initialTheme: ThemeMode = 'dark'): Promis
   configureSessionSecurity(devServerUrl);
 
   const preloadPath = resolve(__dirname, '../preload/index.cjs');
+  const iconPath = getWindowIconPath();
   const isWin = process.platform === 'win32';
   const isMac = process.platform === 'darwin';
 
@@ -96,6 +108,7 @@ export async function createMainWindow(initialTheme: ThemeMode = 'dark'): Promis
     show: false,
     backgroundColor: initialTheme === 'light' ? '#f5f6fa' : '#0b0d13',
     title: 'Linnmusic',
+    ...(iconPath ? { icon: iconPath } : {}),
     ...(isWin
       ? {
           titleBarStyle: 'hidden' as const,

@@ -8,6 +8,11 @@ dist-electron/
 out/
 release/
 build/
+# App icons are tracked build resources (other build output stays ignored)
+!apps/desktop/build/
+apps/desktop/build/*
+!apps/desktop/build/icon.ico
+!apps/desktop/build/icon.png
 *.tsbuildinfo
 
 # Logs & diagnostics
