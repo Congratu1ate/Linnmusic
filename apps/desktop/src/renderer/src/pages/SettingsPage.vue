@@ -151,6 +151,34 @@
           </button>
         </div>
 
+        <div class="flex items-center justify-between border-b border-[var(--border-subtle)] pb-4">
+          <div>
+            <p class="text-sm font-medium text-[var(--text-primary)]">
+              {{ appStore.isZh ? '开机自启' : 'Launch at Login' }}
+            </p>
+            <p class="text-xs text-[var(--text-muted)]">
+              {{
+                appStore.isZh
+                  ? '登录系统时自动启动 Linnmusic（开发模式下仅记录、不修改系统自启项）'
+                  : 'Start Linnmusic when you sign in (development mode only logs and never changes startup items)'
+              }}
+            </p>
+          </div>
+          <button
+            type="button"
+            data-testid="settings-launch-at-login"
+            class="rounded-[var(--radius-sm)] border px-3 py-1.5 text-xs font-medium transition-colors"
+            :class="
+              appStore.settings.launchAtLogin
+                ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--accent-primary)]'
+                : 'border-[var(--border-subtle)] text-[var(--text-secondary)]'
+            "
+            @click="appStore.setLaunchAtLogin(!appStore.settings.launchAtLogin)"
+          >
+            {{ appStore.settings.launchAtLogin ? 'ON' : 'OFF' }}
+          </button>
+        </div>
+
         <div class="space-y-3">
           <div>
             <p class="text-sm font-medium text-[var(--text-primary)]">

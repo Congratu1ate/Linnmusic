@@ -111,6 +111,10 @@ test('restores persisted settings after a full Electron restart', async () => {
     await expect(window.locator('html')).toHaveAttribute('data-theme', 'light');
     await window.getByTestId('settings-minimize-to-tray').click();
     await expect(window.getByTestId('settings-minimize-to-tray')).toContainText('ON');
+    // Development builds skip the OS login item change (log only), but the
+    // preference itself must still persist through the real settings IPC.
+    await window.getByTestId('settings-launch-at-login').click();
+    await expect(window.getByTestId('settings-launch-at-login')).toContainText('ON');
 
     // The settings file must be written inside the isolated userData root.
     await expect.poll(() => findSettingsFile(tempRoot), { timeout: 10_000 }).not.toBeNull();
@@ -122,6 +126,9 @@ test('restores persisted settings after a full Electron restart', async () => {
       .toBe('light');
     await expect
       .poll(() => readSettingsJson(settingsFile)?.minimizeToTray, { timeout: 10_000 })
+      .toBe(true);
+    await expect
+      .poll(() => readSettingsJson(settingsFile)?.launchAtLogin, { timeout: 10_000 })
       .toBe(true);
 
     await app.close();
@@ -135,6 +142,7 @@ test('restores persisted settings after a full Electron restart', async () => {
     await expect(window.locator('html')).toHaveAttribute('data-theme', 'light');
     await window.getByTestId('nav-settings').click();
     await expect(window.getByTestId('settings-minimize-to-tray')).toContainText('ON');
+    await expect(window.getByTestId('settings-launch-at-login')).toContainText('ON');
     await expect(window.getByTestId('settings-theme-light')).toHaveClass(/accent-primary/);
 
     await app.close();

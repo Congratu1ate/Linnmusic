@@ -40,6 +40,13 @@ describe('SettingsPage preference controls', () => {
     expect(store.settings.minimizeToTray).toBe(true);
     expect(wrapper.get('[data-testid="settings-minimize-to-tray"]').text()).toContain('ON');
 
+    const launchButton = wrapper.get('[data-testid="settings-launch-at-login"]');
+    expect(launchButton.text()).toContain('OFF');
+    await launchButton.trigger('click');
+    await nextTick();
+    expect(store.settings.launchAtLogin).toBe(true);
+    expect(wrapper.get('[data-testid="settings-launch-at-login"]').text()).toContain('ON');
+
     const platformButton = wrapper.get('[data-testid="settings-platform-spotify"]');
     await platformButton.trigger('click');
     await nextTick();

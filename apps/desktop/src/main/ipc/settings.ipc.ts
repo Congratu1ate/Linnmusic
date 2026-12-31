@@ -1,6 +1,7 @@
 import type { BrowserWindow } from 'electron';
 import { IPC_CHANNELS, IPC_REQUEST_SCHEMAS } from '@linnmusic/shared';
 import { registerValidatedIpcHandler, wrapSuccess } from '../security/ipc-guard';
+import { applyLaunchAtLoginPreference } from '../launch-at-login-runtime';
 import { settingsService } from '../services/settings.service';
 import { syncAppTray } from '../tray';
 import { applyWindowThemeOverlay } from '../window';
@@ -28,6 +29,9 @@ export function registerSettingsIpcHandlers(getMainWindow: () => BrowserWindow |
       }
       if (patch.minimizeToTray !== undefined) {
         syncAppTray(updated.minimizeToTray, getMainWindow);
+      }
+      if (patch.launchAtLogin !== undefined) {
+        applyLaunchAtLoginPreference(updated.launchAtLogin);
       }
       return wrapSuccess(updated);
     },

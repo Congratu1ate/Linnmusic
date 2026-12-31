@@ -125,6 +125,10 @@ export const useAppStore = defineStore('app', {
       await this.updateSettings({ minimizeToTray });
     },
 
+    async setLaunchAtLogin(launchAtLogin: boolean): Promise<void> {
+      await this.updateSettings({ launchAtLogin });
+    },
+
     async setDefaultSearchPlatforms(platforms: string[]): Promise<void> {
       await this.updateSettings({
         defaultSearchPlatforms: normalizeSearchPlatforms(platforms),
