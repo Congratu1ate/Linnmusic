@@ -2,6 +2,7 @@ import { defineStore } from 'pinia';
 import {
   createInitialPlayerState,
   type PlayerState,
+  type RepeatMode,
   type ScannedLocalTrack,
   type TrackWithPlayback,
   type UnifiedTrack,
@@ -296,16 +297,28 @@ export const usePlayerStore = defineStore('player', {
       engine.setMuted(muted);
     },
 
+    setRepeatMode(mode: RepeatMode): void {
+      this.ensureAudio();
+      engine.setRepeatMode(mode);
+    },
+
+    setShuffle(shuffle: boolean): void {
+      this.ensureAudio();
+      engine.setShuffle(shuffle);
+    },
+
     toggleMuted(): void {
       this.ensureAudio();
       engine.toggleMuted();
     },
 
     cycleRepeatMode(): void {
+      this.ensureAudio();
       engine.cycleRepeatMode();
     },
 
     toggleShuffle(): void {
+      this.ensureAudio();
       engine.setShuffle(!engine.getState().shuffle);
     },
   },

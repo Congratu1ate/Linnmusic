@@ -13,6 +13,7 @@ import { useAppStore } from './stores/app.store';
 import { usePlayerStore } from './stores/player.store';
 import { desktopBridge } from './services/bridge';
 import { restorePlayerMuted } from './services/mute-persistence';
+import { restorePlaybackMode } from './services/playback-mode-persistence';
 import { restorePlayerVolume } from './services/volume-persistence';
 
 const appStore = useAppStore();
@@ -32,6 +33,7 @@ onMounted(async () => {
   await Promise.all([appStore.initialize(), playerStore.syncFromMain()]);
   restorePlayerVolume(appStore.settings, playerStore);
   restorePlayerMuted(appStore.settings, playerStore);
+  restorePlaybackMode(appStore.settings, playerStore);
 });
 
 onBeforeUnmount(() => {
