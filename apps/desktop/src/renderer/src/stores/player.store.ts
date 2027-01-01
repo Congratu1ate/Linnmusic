@@ -32,6 +32,15 @@ function localToUnified(track: ScannedLocalTrack): UnifiedTrack {
   };
 }
 
+function isPlaybackAbort(error: unknown): boolean {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    'name' in error &&
+    (error as { name?: unknown }).name === 'AbortError'
+  );
+}
+
 interface PlayerStoreState {
   player: PlayerState;
   queue: UnifiedTrack[];
@@ -116,7 +125,12 @@ export const usePlayerStore = defineStore('player', {
       el.volume = engine.getState().volume;
       el.muted = engine.getState().muted;
       if (engine.getState().status === 'playing') {
-        void el.play().catch(() => {
+        const trackId = track.id;
+        void el.play().catch((error: unknown) => {
+          // Loading another source aborts the previous play() promise; that
+          // AbortError must not pause the newly selected track.
+          if (isPlaybackAbort(error)) return;
+          if (engine.getCurrentTrack()?.id !== trackId) return;
           engine.setStatus('paused');
           this.lastNotice = '浏览器阻止了自动播放，请再点一次播放。';
         });
@@ -129,7 +143,10 @@ export const usePlayerStore = defineStore('player', {
       audio.volume = state.volume;
       audio.muted = state.muted;
       if (state.status === 'playing' && audio.paused && audio.src) {
-        void audio.play().catch(() => engine.setStatus('paused'));
+        void audio.play().catch((error: unknown) => {
+          if (isPlaybackAbort(error)) return;
+          if (engine.getState().status === 'playing') engine.setStatus('paused');
+        });
       } else if (state.status !== 'playing' && !audio.paused) {
         audio.pause();
       }

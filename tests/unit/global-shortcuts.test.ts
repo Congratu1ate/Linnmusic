@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   GLOBAL_SHORTCUT_DEFINITIONS,
   registerGlobalShortcutSet,
+  resolveMediaKeyStrategy,
   type GlobalShortcutRegistrar,
 } from '../../apps/desktop/src/main/global-shortcuts';
 
@@ -66,5 +67,11 @@ describe('global shortcut registration', () => {
 
     expect(results.map((result) => result.registered)).toEqual([false, true, true]);
     expect(registered).toEqual(['MediaPreviousTrack', 'MediaNextTrack']);
+  });
+
+  it('uses Chromium Media Session/SMTC for Windows and globalShortcut elsewhere', () => {
+    expect(resolveMediaKeyStrategy('win32')).toBe('media-session');
+    expect(resolveMediaKeyStrategy('darwin')).toBe('global-shortcut');
+    expect(resolveMediaKeyStrategy('linux')).toBe('global-shortcut');
   });
 });
