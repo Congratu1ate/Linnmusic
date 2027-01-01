@@ -30,6 +30,8 @@ describe('SettingsService persistence', () => {
       launchAtLogin: true,
       defaultVolume: 0.42,
       muted: true,
+      repeatMode: 'all',
+      shuffle: true,
       defaultSearchPlatforms: ['spotify', 'kugou'],
     });
     expect(updated).toMatchObject({
@@ -40,6 +42,8 @@ describe('SettingsService persistence', () => {
       launchAtLogin: true,
       defaultVolume: 0.42,
       muted: true,
+      repeatMode: 'all',
+      shuffle: true,
       defaultSearchPlatforms: ['spotify', 'kugou'],
     });
 
@@ -48,6 +52,8 @@ describe('SettingsService persistence', () => {
     expect(stored.launchAtLogin).toBe(true);
     expect(stored.defaultVolume).toBe(0.42);
     expect(stored.muted).toBe(true);
+    expect(stored.repeatMode).toBe('all');
+    expect(stored.shuffle).toBe(true);
     expect(stored.defaultSearchPlatforms).toEqual(['spotify', 'kugou']);
 
     const second = new SettingsService({ filePath: settingsPath });
@@ -73,6 +79,8 @@ describe('SettingsService persistence', () => {
     await expect(service.updateSettings({ launchAtLogin: 'yes' as never })).rejects.toThrow();
     await expect(service.updateSettings({ defaultVolume: 1.5 as never })).rejects.toThrow();
     await expect(service.updateSettings({ muted: 'yes' as never })).rejects.toThrow();
+    await expect(service.updateSettings({ repeatMode: 'loop' as never })).rejects.toThrow();
+    await expect(service.updateSettings({ shuffle: 'yes' as never })).rejects.toThrow();
     expect(await service.load()).toEqual(DEFAULT_APP_SETTINGS);
   });
 
@@ -91,6 +99,8 @@ describe('SettingsService persistence', () => {
       launchAtLogin: false,
       defaultVolume: 0.8,
       muted: false,
+      repeatMode: 'off',
+      shuffle: false,
     });
 
     writeFileSync(settingsPath, JSON.stringify({ ...legacy, launchAtLogin: 'yes' }), 'utf8');
@@ -99,6 +109,8 @@ describe('SettingsService persistence', () => {
       launchAtLogin: false,
       defaultVolume: 0.8,
       muted: false,
+      repeatMode: 'off',
+      shuffle: false,
     });
 
     writeFileSync(settingsPath, JSON.stringify({ ...legacy, launchAtLogin: true }), 'utf8');
@@ -120,6 +132,8 @@ describe('SettingsService persistence', () => {
       ...legacy,
       defaultVolume: 0.8,
       muted: false,
+      repeatMode: 'off',
+      shuffle: false,
     });
 
     for (const invalid of ['loud', 1.5, -0.2, null]) {
@@ -152,6 +166,8 @@ describe('SettingsService persistence', () => {
     expect(await new SettingsService({ filePath: settingsPath }).load()).toEqual({
       ...legacy,
       muted: false,
+      repeatMode: 'off',
+      shuffle: false,
     });
 
     for (const invalid of ['yes', 1, 0, null]) {
@@ -163,5 +179,50 @@ describe('SettingsService persistence', () => {
     expect((await new SettingsService({ filePath: settingsPath }).load()).muted).toBe(true);
     writeFileSync(settingsPath, JSON.stringify({ ...legacy, muted: false }), 'utf8');
     expect((await new SettingsService({ filePath: settingsPath }).load()).muted).toBe(false);
+  });
+
+  it('normalizes missing or invalid repeatMode and shuffle in old or corrupted files', async () => {
+    const legacy = {
+      theme: 'light',
+      locale: 'en-US',
+      reducedMotion: true,
+      minimizeToTray: true,
+      launchAtLogin: false,
+      defaultVolume: 0.37,
+      muted: true,
+      defaultSearchPlatforms: ['spotify'],
+    };
+
+    writeFileSync(settingsPath, JSON.stringify(legacy), 'utf8');
+    expect(await new SettingsService({ filePath: settingsPath }).load()).toEqual({
+      ...legacy,
+      repeatMode: 'off',
+      shuffle: false,
+    });
+
+    for (const invalid of ['loop', '', null, 1]) {
+      writeFileSync(settingsPath, JSON.stringify({ ...legacy, repeatMode: invalid }), 'utf8');
+      expect((await new SettingsService({ filePath: settingsPath }).load()).repeatMode).toBe('off');
+    }
+    for (const invalid of ['yes', 1, 0, null]) {
+      writeFileSync(
+        settingsPath,
+        JSON.stringify({ ...legacy, repeatMode: 'all', shuffle: invalid }),
+        'utf8',
+      );
+      const loaded = await new SettingsService({ filePath: settingsPath }).load();
+      expect(loaded.repeatMode).toBe('all');
+      expect(loaded.shuffle).toBe(false);
+    }
+    for (const valid of ['off', 'all', 'one'] as const) {
+      writeFileSync(
+        settingsPath,
+        JSON.stringify({ ...legacy, repeatMode: valid, shuffle: true }),
+        'utf8',
+      );
+      const loaded = await new SettingsService({ filePath: settingsPath }).load();
+      expect(loaded.repeatMode).toBe(valid);
+      expect(loaded.shuffle).toBe(true);
+    }
   });
 });

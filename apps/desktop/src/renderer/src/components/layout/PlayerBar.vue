@@ -32,10 +32,12 @@
     <div class="flex flex-1 flex-col items-center gap-1.5">
       <div class="flex items-center gap-3">
         <IconButton
+          data-testid="player-shuffle"
           :label="appStore.isZh ? '随机播放' : 'Shuffle'"
+          :data-active="playerStore.player.shuffle ? 'true' : 'false'"
           size="sm"
           :disabled="!hasQueue"
-          @click="playerStore.toggleShuffle()"
+          @click="onToggleShuffle"
         >
           <span :class="playerStore.player.shuffle ? 'text-[var(--accent-primary)]' : ''">⇄</span>
         </IconButton>
@@ -81,10 +83,12 @@
           </svg>
         </IconButton>
         <IconButton
+          data-testid="player-repeat"
           :label="repeatLabel"
+          :data-repeat-mode="playerStore.player.repeatMode"
           size="sm"
           :disabled="!hasQueue"
-          @click="playerStore.cycleRepeatMode()"
+          @click="onCycleRepeatMode"
         >
           <span
             :class="playerStore.player.repeatMode !== 'off' ? 'text-[var(--accent-primary)]' : ''"
@@ -154,6 +158,7 @@
 import { computed, onBeforeUnmount } from 'vue';
 import { useRouter } from 'vue-router';
 import { createDebouncedMutedSaver } from '../../services/mute-persistence';
+import { createDebouncedPlaybackModeSaver } from '../../services/playback-mode-persistence';
 import { createDebouncedVolumeSaver } from '../../services/volume-persistence';
 import { useAppStore } from '../../stores/app.store';
 import { usePlayerStore } from '../../stores/player.store';
@@ -167,6 +172,9 @@ const volumeSaver = createDebouncedVolumeSaver((defaultVolume) => {
 });
 const muteSaver = createDebouncedMutedSaver((muted) => {
   void appStore.updateSettings({ muted });
+});
+const playbackModeSaver = createDebouncedPlaybackModeSaver((patch) => {
+  void appStore.updateSettings(patch);
 });
 
 const hasQueue = computed(() => playerStore.player.queueLength > 0);
@@ -216,8 +224,19 @@ function onToggleMute(): void {
   muteSaver.queue(muted);
 }
 
+function onCycleRepeatMode(): void {
+  playerStore.cycleRepeatMode();
+  playbackModeSaver.queue({ repeatMode: playerStore.player.repeatMode });
+}
+
+function onToggleShuffle(): void {
+  playerStore.toggleShuffle();
+  playbackModeSaver.queue({ shuffle: playerStore.player.shuffle });
+}
+
 onBeforeUnmount(() => {
   volumeSaver.flush();
   muteSaver.flush();
+  playbackModeSaver.flush();
 });
 </script>

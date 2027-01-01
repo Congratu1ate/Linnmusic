@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { DEFAULT_PLAYER_VOLUME } from './player';
+import { DEFAULT_PLAYER_VOLUME, RepeatModeSchema, type RepeatMode } from './player';
 
 export const ThemeModeSchema = z.enum(['dark', 'light']);
 export type ThemeMode = z.infer<typeof ThemeModeSchema>;
@@ -15,6 +15,8 @@ export const AppSettingsSchema = z.object({
   launchAtLogin: z.boolean(),
   defaultVolume: z.number().min(0).max(1),
   muted: z.boolean(),
+  repeatMode: RepeatModeSchema,
+  shuffle: z.boolean(),
   defaultSearchPlatforms: z.array(z.string().min(1)),
 });
 
@@ -31,6 +33,8 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
   launchAtLogin: false,
   defaultVolume: DEFAULT_PLAYER_VOLUME,
   muted: false,
+  repeatMode: 'off',
+  shuffle: false,
   defaultSearchPlatforms: [],
 };
 
@@ -55,6 +59,16 @@ export function normalizeMuted(value: unknown): boolean {
   return value === true;
 }
 
+/** Normalizes a persisted repeat mode; anything outside off/all/one becomes off. */
+export function normalizeRepeatMode(value: unknown): RepeatMode {
+  return value === 'all' || value === 'one' || value === 'off' ? value : 'off';
+}
+
+/** Normalizes a persisted shuffle flag; only boolean true enables shuffle. */
+export function normalizeShuffle(value: unknown): boolean {
+  return value === true;
+}
+
 /**
  * Normalizes a raw persisted settings object before strict schema validation:
  * older files may lack launchAtLogin and corrupted files may carry a non-boolean
@@ -69,5 +83,7 @@ export function normalizePersistedSettings(value: unknown): unknown {
     launchAtLogin: normalizeLaunchAtLogin(record.launchAtLogin),
     defaultVolume: normalizeDefaultVolume(record.defaultVolume),
     muted: normalizeMuted(record.muted),
+    repeatMode: normalizeRepeatMode(record.repeatMode),
+    shuffle: normalizeShuffle(record.shuffle),
   };
 }
