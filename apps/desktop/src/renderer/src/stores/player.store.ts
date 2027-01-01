@@ -291,6 +291,11 @@ export const usePlayerStore = defineStore('player', {
       engine.setVolume(volume);
     },
 
+    setMuted(muted: boolean): void {
+      this.ensureAudio();
+      engine.setMuted(muted);
+    },
+
     toggleMuted(): void {
       this.ensureAudio();
       engine.toggleMuted();

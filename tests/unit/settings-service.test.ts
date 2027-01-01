@@ -29,6 +29,7 @@ describe('SettingsService persistence', () => {
       minimizeToTray: true,
       launchAtLogin: true,
       defaultVolume: 0.42,
+      muted: true,
       defaultSearchPlatforms: ['spotify', 'kugou'],
     });
     expect(updated).toMatchObject({
@@ -38,6 +39,7 @@ describe('SettingsService persistence', () => {
       minimizeToTray: true,
       launchAtLogin: true,
       defaultVolume: 0.42,
+      muted: true,
       defaultSearchPlatforms: ['spotify', 'kugou'],
     });
 
@@ -45,6 +47,7 @@ describe('SettingsService persistence', () => {
     expect(stored.theme).toBe('light');
     expect(stored.launchAtLogin).toBe(true);
     expect(stored.defaultVolume).toBe(0.42);
+    expect(stored.muted).toBe(true);
     expect(stored.defaultSearchPlatforms).toEqual(['spotify', 'kugou']);
 
     const second = new SettingsService({ filePath: settingsPath });
@@ -69,6 +72,7 @@ describe('SettingsService persistence', () => {
     await expect(service.updateSettings({ theme: 'neon' as never })).rejects.toThrow();
     await expect(service.updateSettings({ launchAtLogin: 'yes' as never })).rejects.toThrow();
     await expect(service.updateSettings({ defaultVolume: 1.5 as never })).rejects.toThrow();
+    await expect(service.updateSettings({ muted: 'yes' as never })).rejects.toThrow();
     expect(await service.load()).toEqual(DEFAULT_APP_SETTINGS);
   });
 
@@ -86,6 +90,7 @@ describe('SettingsService persistence', () => {
       ...legacy,
       launchAtLogin: false,
       defaultVolume: 0.8,
+      muted: false,
     });
 
     writeFileSync(settingsPath, JSON.stringify({ ...legacy, launchAtLogin: 'yes' }), 'utf8');
@@ -93,6 +98,7 @@ describe('SettingsService persistence', () => {
       ...legacy,
       launchAtLogin: false,
       defaultVolume: 0.8,
+      muted: false,
     });
 
     writeFileSync(settingsPath, JSON.stringify({ ...legacy, launchAtLogin: true }), 'utf8');
@@ -113,6 +119,7 @@ describe('SettingsService persistence', () => {
     expect(await new SettingsService({ filePath: settingsPath }).load()).toEqual({
       ...legacy,
       defaultVolume: 0.8,
+      muted: false,
     });
 
     for (const invalid of ['loud', 1.5, -0.2, null]) {
@@ -128,5 +135,33 @@ describe('SettingsService persistence', () => {
         valid,
       );
     }
+  });
+
+  it('normalizes missing or invalid muted in old or corrupted files to false', async () => {
+    const legacy = {
+      theme: 'light',
+      locale: 'en-US',
+      reducedMotion: true,
+      minimizeToTray: true,
+      launchAtLogin: false,
+      defaultVolume: 0.37,
+      defaultSearchPlatforms: ['spotify'],
+    };
+
+    writeFileSync(settingsPath, JSON.stringify(legacy), 'utf8');
+    expect(await new SettingsService({ filePath: settingsPath }).load()).toEqual({
+      ...legacy,
+      muted: false,
+    });
+
+    for (const invalid of ['yes', 1, 0, null]) {
+      writeFileSync(settingsPath, JSON.stringify({ ...legacy, muted: invalid }), 'utf8');
+      expect((await new SettingsService({ filePath: settingsPath }).load()).muted).toBe(false);
+    }
+
+    writeFileSync(settingsPath, JSON.stringify({ ...legacy, muted: true }), 'utf8');
+    expect((await new SettingsService({ filePath: settingsPath }).load()).muted).toBe(true);
+    writeFileSync(settingsPath, JSON.stringify({ ...legacy, muted: false }), 'utf8');
+    expect((await new SettingsService({ filePath: settingsPath }).load()).muted).toBe(false);
   });
 });
