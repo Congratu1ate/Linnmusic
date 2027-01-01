@@ -2,6 +2,7 @@ import { globalShortcut, type BrowserWindow } from 'electron';
 import { IPC_EVENTS, type GlobalShortcutAction } from '@linnmusic/shared';
 import {
   registerGlobalShortcutSet,
+  resolveMediaKeyStrategy,
   type GlobalShortcutRegistrationResult,
 } from './global-shortcuts';
 
@@ -30,6 +31,16 @@ function sendShortcutAction(
 export function registerGlobalShortcuts(
   getMainWindow: () => BrowserWindow | null,
 ): GlobalShortcutRegistrationResult[] {
+  if (resolveMediaKeyStrategy(process.platform) === 'media-session') {
+    // Windows: leave media keys to Chromium's Media Session/SMTC integration.
+    // Registering them with globalShortcut would disable SMTC and the Windows
+    // media flyout; the renderer handles play/pause/previous/next via
+    // navigator.mediaSession instead.
+    console.info(
+      '[global-shortcuts] skipped on win32; Chromium Media Session/SMTC handles media keys.',
+    );
+    return [];
+  }
   const results = registerGlobalShortcutSet(globalShortcut, (action) =>
     sendShortcutAction(getMainWindow, action),
   );

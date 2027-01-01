@@ -20,6 +20,18 @@ export interface GlobalShortcutRegistrationResult extends GlobalShortcutDefiniti
   readonly registered: boolean;
 }
 
+export type MediaKeyStrategy = 'global-shortcut' | 'media-session';
+
+/**
+ * On Windows, Chromium's Media Session -> SMTC integration handles hardware
+ * media keys and powers the Windows media flyout. Registering media keys via
+ * globalShortcut disables that integration, so win32 must use the media-session
+ * strategy instead. Other platforms keep the globalShortcut registrations.
+ */
+export function resolveMediaKeyStrategy(platform: NodeJS.Platform): MediaKeyStrategy {
+  return platform === 'win32' ? 'media-session' : 'global-shortcut';
+}
+
 /**
  * Registers each shortcut independently and never lets one failure block the
  * others (or crash the app). A registration that returns false or throws is
