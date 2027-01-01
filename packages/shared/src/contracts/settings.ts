@@ -14,6 +14,7 @@ export const AppSettingsSchema = z.object({
   minimizeToTray: z.boolean(),
   launchAtLogin: z.boolean(),
   defaultVolume: z.number().min(0).max(1),
+  muted: z.boolean(),
   defaultSearchPlatforms: z.array(z.string().min(1)),
 });
 
@@ -29,6 +30,7 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
   minimizeToTray: false,
   launchAtLogin: false,
   defaultVolume: DEFAULT_PLAYER_VOLUME,
+  muted: false,
   defaultSearchPlatforms: [],
 };
 
@@ -48,6 +50,11 @@ export function normalizeDefaultVolume(value: unknown): number {
   return value;
 }
 
+/** Normalizes a persisted muted value; only boolean true mutes, missing/invalid -> false. */
+export function normalizeMuted(value: unknown): boolean {
+  return value === true;
+}
+
 /**
  * Normalizes a raw persisted settings object before strict schema validation:
  * older files may lack launchAtLogin and corrupted files may carry a non-boolean
@@ -61,5 +68,6 @@ export function normalizePersistedSettings(value: unknown): unknown {
     ...record,
     launchAtLogin: normalizeLaunchAtLogin(record.launchAtLogin),
     defaultVolume: normalizeDefaultVolume(record.defaultVolume),
+    muted: normalizeMuted(record.muted),
   };
 }

@@ -128,6 +128,12 @@ test('restores persisted settings after a full Electron restart', async () => {
       .poll(() => volumeSlider.evaluate((element) => (element as HTMLInputElement).value))
       .toBe('37');
 
+    // Toggle mute; the debounced saver persists it via the settings IPC.
+    const muteButton = window.getByTestId('player-mute');
+    await expect(muteButton).toHaveAttribute('aria-pressed', 'false');
+    await muteButton.click();
+    await expect(muteButton).toHaveAttribute('aria-pressed', 'true');
+
     // The settings file must be written inside the isolated userData root.
     await expect.poll(() => findSettingsFile(tempRoot), { timeout: 10_000 }).not.toBeNull();
     const settingsFile = findSettingsFile(tempRoot);
@@ -145,6 +151,7 @@ test('restores persisted settings after a full Electron restart', async () => {
     await expect
       .poll(() => readSettingsJson(settingsFile)?.defaultVolume, { timeout: 10_000 })
       .toBe(0.37);
+    await expect.poll(() => readSettingsJson(settingsFile)?.muted, { timeout: 10_000 }).toBe(true);
 
     await app.close();
     app = null;
@@ -166,6 +173,7 @@ test('restores persisted settings after a full Electron restart', async () => {
           .evaluate((element) => (element as HTMLInputElement).value),
       )
       .toBe('37');
+    await expect(window.getByTestId('player-mute')).toHaveAttribute('aria-pressed', 'true');
 
     await app.close();
     app = null;

@@ -113,9 +113,11 @@
     <div class="flex flex-1 items-center justify-end gap-3">
       <button
         type="button"
+        data-testid="player-mute"
         class="text-xs text-[var(--text-muted)]"
         :aria-label="appStore.isZh ? '静音切换' : 'Toggle mute'"
-        @click="playerStore.toggleMuted()"
+        :aria-pressed="playerStore.player.muted"
+        @click="onToggleMute"
       >
         {{ playerStore.player.muted ? '🔇' : '🔊' }}
       </button>
@@ -151,6 +153,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount } from 'vue';
 import { useRouter } from 'vue-router';
+import { createDebouncedMutedSaver } from '../../services/mute-persistence';
 import { createDebouncedVolumeSaver } from '../../services/volume-persistence';
 import { useAppStore } from '../../stores/app.store';
 import { usePlayerStore } from '../../stores/player.store';
@@ -161,6 +164,9 @@ const appStore = useAppStore();
 const playerStore = usePlayerStore();
 const volumeSaver = createDebouncedVolumeSaver((defaultVolume) => {
   void appStore.updateSettings({ defaultVolume });
+});
+const muteSaver = createDebouncedMutedSaver((muted) => {
+  void appStore.updateSettings({ muted });
 });
 
 const hasQueue = computed(() => playerStore.player.queueLength > 0);
@@ -204,7 +210,14 @@ function onVolume(event: Event): void {
   volumeSaver.queue(volume);
 }
 
+function onToggleMute(): void {
+  const muted = !playerStore.player.muted;
+  playerStore.setMuted(muted);
+  muteSaver.queue(muted);
+}
+
 onBeforeUnmount(() => {
   volumeSaver.flush();
+  muteSaver.flush();
 });
 </script>
