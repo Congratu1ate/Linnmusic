@@ -117,6 +117,17 @@
     <div class="flex flex-1 items-center justify-end gap-3">
       <button
         type="button"
+        data-testid="player-sleep-timer"
+        :data-sleep-minutes="sleepTimerState.minutes"
+        :data-sleep-remaining-ms="sleepTimerState.remainingMs"
+        class="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] px-2 py-1 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
+        :aria-label="sleepTimerLabel"
+        @click="onCycleSleepTimer"
+      >
+        {{ sleepTimerText }}
+      </button>
+      <button
+        type="button"
         data-testid="player-rate"
         :data-rate="playerStore.player.playbackRate"
         class="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] px-2 py-1 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
@@ -169,12 +180,17 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount } from 'vue';
+import { computed, onBeforeUnmount, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { nextPlaybackRatePreset } from '@linnmusic/shared';
 import { createDebouncedMutedSaver } from '../../services/mute-persistence';
 import { createDebouncedPlaybackModeSaver } from '../../services/playback-mode-persistence';
 import { createDebouncedPlaybackRateSaver } from '../../services/playback-rate-persistence';
+import {
+  createSleepTimer,
+  formatSleepTimerRemaining,
+  type SleepTimerState,
+} from '../../services/sleep-timer';
 import { createDebouncedVolumeSaver } from '../../services/volume-persistence';
 import { useAppStore } from '../../stores/app.store';
 import { usePlayerStore } from '../../stores/player.store';
@@ -195,6 +211,28 @@ const playbackModeSaver = createDebouncedPlaybackModeSaver((patch) => {
 const playbackRateSaver = createDebouncedPlaybackRateSaver((playbackRate) => {
   void appStore.updateSettings({ playbackRate });
 });
+const sleepTimerState = ref<SleepTimerState>({ minutes: 0, remainingMs: 0 });
+const sleepTimer = createSleepTimer({
+  onChange: (state) => {
+    sleepTimerState.value = state;
+  },
+  onExpire: () => {
+    playerStore.pause();
+  },
+});
+const sleepTimerLabel = computed(() => {
+  const { minutes, remainingMs } = sleepTimerState.value;
+  if (minutes === 0) {
+    return appStore.isZh ? '睡眠定时器：关闭' : 'Sleep timer: off';
+  }
+  const remaining = formatSleepTimerRemaining(remainingMs);
+  return appStore.isZh
+    ? `睡眠定时器：${minutes} 分钟，剩余 ${remaining}`
+    : `Sleep timer: ${minutes} minutes, ${remaining} remaining`;
+});
+const sleepTimerText = computed(() =>
+  sleepTimerState.value.minutes === 0 ? '⏱' : `${sleepTimerState.value.minutes}m`,
+);
 
 const hasQueue = computed(() => playerStore.player.queueLength > 0);
 const currentTitle = computed(
@@ -259,10 +297,15 @@ function onCyclePlaybackRate(): void {
   playbackRateSaver.queue(playbackRate);
 }
 
+function onCycleSleepTimer(): void {
+  sleepTimer.cycle();
+}
+
 onBeforeUnmount(() => {
   volumeSaver.flush();
   muteSaver.flush();
   playbackModeSaver.flush();
   playbackRateSaver.flush();
+  sleepTimer.dispose();
 });
 </script>
