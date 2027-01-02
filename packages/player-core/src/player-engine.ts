@@ -1,5 +1,7 @@
 import {
   createInitialPlayerState,
+  DEFAULT_PLAYBACK_RATE,
+  normalizePlaybackRate,
   type PlayerState,
   type RepeatMode,
   type UnifiedTrack,
@@ -37,6 +39,7 @@ export class PlayerEngine {
   private durationMs = 0;
   private volume: number;
   private muted = false;
+  private playbackRate: number = DEFAULT_PLAYBACK_RATE;
   private repeatMode: RepeatMode = 'off';
   private shuffle = false;
   private shuffleHistory: number[] = [];
@@ -89,6 +92,7 @@ export class PlayerEngine {
       durationMs: Math.round(this.durationMs),
       volume: this.volume,
       muted: this.muted,
+      playbackRate: this.playbackRate,
       repeatMode: this.repeatMode,
       shuffle: this.shuffle,
       queueLength: this.queue.length,
@@ -367,6 +371,12 @@ export class PlayerEngine {
   setMuted(muted: boolean): void {
     this.muted = muted;
     this.emitState();
+  }
+
+  setPlaybackRate(playbackRate: number): number {
+    this.playbackRate = normalizePlaybackRate(playbackRate);
+    this.emitState();
+    return this.playbackRate;
   }
 
   toggleMuted(): boolean {

@@ -134,6 +134,12 @@ test('restores persisted settings after a full Electron restart', async () => {
     await muteButton.click();
     await expect(muteButton).toHaveAttribute('aria-pressed', 'true');
 
+    // Cycle playback speed (1x -> next preset 1.25x); debounced save persists it.
+    const rateButton = window.getByTestId('player-rate');
+    await expect(rateButton).toHaveAttribute('data-rate', '1');
+    await rateButton.click();
+    await expect(rateButton).toHaveAttribute('data-rate', '1.25');
+
     // The settings file must be written inside the isolated userData root.
     await expect.poll(() => findSettingsFile(tempRoot), { timeout: 10_000 }).not.toBeNull();
     const settingsFile = findSettingsFile(tempRoot);
@@ -152,6 +158,9 @@ test('restores persisted settings after a full Electron restart', async () => {
       .poll(() => readSettingsJson(settingsFile)?.defaultVolume, { timeout: 10_000 })
       .toBe(0.37);
     await expect.poll(() => readSettingsJson(settingsFile)?.muted, { timeout: 10_000 }).toBe(true);
+    await expect
+      .poll(() => readSettingsJson(settingsFile)?.playbackRate, { timeout: 10_000 })
+      .toBe(1.25);
 
     await app.close();
     app = null;
@@ -174,6 +183,7 @@ test('restores persisted settings after a full Electron restart', async () => {
       )
       .toBe('37');
     await expect(window.getByTestId('player-mute')).toHaveAttribute('aria-pressed', 'true');
+    await expect(window.getByTestId('player-rate')).toHaveAttribute('data-rate', '1.25');
 
     await app.close();
     app = null;

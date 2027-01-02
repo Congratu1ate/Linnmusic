@@ -14,6 +14,7 @@ import { usePlayerStore } from './stores/player.store';
 import { desktopBridge } from './services/bridge';
 import { restorePlayerMuted } from './services/mute-persistence';
 import { restorePlaybackMode } from './services/playback-mode-persistence';
+import { restorePlaybackRate } from './services/playback-rate-persistence';
 import { restorePlayerVolume } from './services/volume-persistence';
 
 const appStore = useAppStore();
@@ -34,6 +35,7 @@ onMounted(async () => {
   restorePlayerVolume(appStore.settings, playerStore);
   restorePlayerMuted(appStore.settings, playerStore);
   restorePlaybackMode(appStore.settings, playerStore);
+  restorePlaybackRate(appStore.settings, playerStore);
 });
 
 onBeforeUnmount(() => {
