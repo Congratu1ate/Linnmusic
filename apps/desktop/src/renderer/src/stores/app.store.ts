@@ -22,6 +22,7 @@ interface AppStoreState {
   platforms: PlatformStatusSummary[];
   libraryOverview: LibraryOverview;
   rightPanelOpen: boolean;
+  shortcutHelpOpen: boolean;
   bridgeError: string | null;
 }
 
@@ -49,6 +50,7 @@ export const useAppStore = defineStore('app', {
       databaseReady: false,
     },
     rightPanelOpen: true,
+    shortcutHelpOpen: false,
     bridgeError: null,
   }),
   getters: {
@@ -143,6 +145,14 @@ export const useAppStore = defineStore('app', {
 
     toggleRightPanel(): void {
       this.rightPanelOpen = !this.rightPanelOpen;
+    },
+
+    openShortcutHelp(): void {
+      this.shortcutHelpOpen = true;
+    },
+
+    closeShortcutHelp(): void {
+      this.shortcutHelpOpen = false;
     },
   },
 });

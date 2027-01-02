@@ -2,6 +2,7 @@
   <AppShell />
   <MediaSessionBridge />
   <KeyboardShortcutBridge />
+  <ShortcutHelpPanel />
 </template>
 
 <script setup lang="ts">
@@ -9,6 +10,7 @@ import { onBeforeUnmount, onMounted } from 'vue';
 import AppShell from './components/layout/AppShell.vue';
 import KeyboardShortcutBridge from './components/KeyboardShortcutBridge.vue';
 import MediaSessionBridge from './components/MediaSessionBridge.vue';
+import ShortcutHelpPanel from './components/ShortcutHelpPanel.vue';
 import { useAppStore } from './stores/app.store';
 import { usePlayerStore } from './stores/player.store';
 import { desktopBridge } from './services/bridge';
