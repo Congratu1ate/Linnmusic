@@ -16,6 +16,29 @@
         <div class="flex items-center justify-between border-b border-[var(--border-subtle)] pb-4">
           <div>
             <p class="text-sm font-medium text-[var(--text-primary)]">
+              {{ appStore.isZh ? '键盘快捷键' : 'Keyboard Shortcuts' }}
+            </p>
+            <p class="text-xs text-[var(--text-muted)]">
+              {{
+                appStore.isZh
+                  ? '查看当前版本已实现的应用内与系统媒体快捷键（也可按 ? 打开）'
+                  : 'View implemented in-app and system media shortcuts (press ? to open)'
+              }}
+            </p>
+          </div>
+          <button
+            type="button"
+            data-testid="settings-shortcut-help"
+            class="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
+            @click="appStore.openShortcutHelp()"
+          >
+            {{ appStore.isZh ? '查看快捷键' : 'View shortcuts' }}
+          </button>
+        </div>
+
+        <div class="flex items-center justify-between border-b border-[var(--border-subtle)] pb-4">
+          <div>
+            <p class="text-sm font-medium text-[var(--text-primary)]">
               {{ appStore.isZh ? '主题模式' : 'Theme Mode' }}
             </p>
             <p class="text-xs text-[var(--text-muted)]">

@@ -99,6 +99,21 @@ test('launches Electron desktop shell with secure IPC and design system', async 
       /暂无播放中的曲目，歌词不可用。|No track is playing; lyrics are unavailable\./,
     );
 
+    // Shortcut help panel opens with ? outside editable fields and closes with Esc.
+    const helpPanel = window.getByTestId('shortcut-help-panel');
+    await window.evaluate(() => {
+      const active = document.activeElement;
+      if (active instanceof HTMLElement) active.blur();
+    });
+    await expect(helpPanel).toBeHidden();
+    await window.keyboard.press('?');
+    await expect(helpPanel).toBeVisible();
+    await expect(helpPanel).toContainText(/播放控制|In-app playback/);
+    await expect(helpPanel).toContainText(/系统媒体键|System media keys/);
+    await expect(helpPanel).toContainText(/播放 \/ 暂停|Play \/ Pause/);
+    await window.keyboard.press('Escape');
+    await expect(helpPanel).toBeHidden();
+
     // Verify Discover page loads platform capabilities from Main IPC
     await expect(window.getByTestId('page-discover')).toBeVisible();
     await expect(window.getByTestId('page-discover')).toContainText('Spotify');
@@ -115,6 +130,10 @@ test('launches Electron desktop shell with secure IPC and design system', async 
     await searchInput.fill('Test');
     await searchInput.press('Space');
     await expect(searchInput).toHaveValue('Test ');
+    // '?' typed in an input must not open the help panel or lose the character.
+    await searchInput.press('?');
+    await expect(searchInput).toHaveValue('Test ?');
+    await expect(window.getByTestId('shortcut-help-panel')).toBeHidden();
     await searchInput.fill('Test Song');
     await window.getByTestId('search-submit').click();
     await expect(window.getByTestId('search-results')).toBeVisible();
@@ -124,6 +143,12 @@ test('launches Electron desktop shell with secure IPC and design system', async 
     await expect(window.getByTestId('security-diagnostics')).toContainText('contextIsolation=true');
     await expect(window.getByTestId('security-diagnostics')).toContainText('nodeIntegration=false');
     await expect(window.getByTestId('security-diagnostics')).toContainText('sandbox=true');
+
+    // Settings button opens the same shortcut help panel; its close button works.
+    await window.getByTestId('settings-shortcut-help').click();
+    await expect(window.getByTestId('shortcut-help-panel')).toBeVisible();
+    await window.getByTestId('shortcut-help-close').click();
+    await expect(window.getByTestId('shortcut-help-panel')).toBeHidden();
 
     // Verify the About section renders the real versions provided by Main IPC.
     const realVersions = await app.evaluate(({ app }) => ({

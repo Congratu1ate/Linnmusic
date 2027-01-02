@@ -83,5 +83,10 @@ describe('SettingsPage preference controls', () => {
     expect(wrapper.get('[data-testid="about-version-chrome"]').text()).toContain('7.8.9');
     expect(wrapper.get('[data-testid="about-version-node"]').text()).toContain('4.5.6');
     expect(wrapper.find('[data-testid="about-unavailable"]').exists()).toBe(false);
+
+    // Settings button opens the shortcut help panel state (not persisted).
+    expect(store.shortcutHelpOpen).toBe(false);
+    await wrapper.get('[data-testid="settings-shortcut-help"]').trigger('click');
+    expect(store.shortcutHelpOpen).toBe(true);
   });
 });
