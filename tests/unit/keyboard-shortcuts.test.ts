@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  clampSeekPosition,
   hasShortcutModifier,
   isEditableShortcutTarget,
   resolveKeyboardShortcut,
@@ -14,6 +15,42 @@ describe('in-app keyboard shortcut resolution', () => {
     expect(resolveKeyboardShortcut({ key: 'ArrowRight' })).toBe('next');
     expect(resolveKeyboardShortcut({ key: 'Enter' })).toBeNull();
     expect(resolveKeyboardShortcut({ key: 'a' })).toBeNull();
+  });
+
+  it('maps J/L to 10-second seek actions only with a track and known duration', () => {
+    const context = { hasTrack: true, durationMs: 60_000 };
+    expect(resolveKeyboardShortcut({ key: 'j' }, context)).toBe('seek-backward');
+    expect(resolveKeyboardShortcut({ key: 'l' }, context)).toBe('seek-forward');
+    expect(resolveKeyboardShortcut({ key: 'J' }, context)).toBe('seek-backward');
+    expect(resolveKeyboardShortcut({ key: 'L' }, context)).toBe('seek-forward');
+    expect(resolveKeyboardShortcut({ key: 'j' })).toBeNull();
+    expect(
+      resolveKeyboardShortcut({ key: 'l' }, { hasTrack: false, durationMs: 60_000 }),
+    ).toBeNull();
+    expect(resolveKeyboardShortcut({ key: 'j' }, { hasTrack: true, durationMs: 0 })).toBeNull();
+    expect(resolveKeyboardShortcut({ key: 'l' }, { hasTrack: true, durationMs: -1 })).toBeNull();
+    expect(
+      resolveKeyboardShortcut(
+        { key: 'j', target: { tagName: 'INPUT' } },
+        { hasTrack: true, durationMs: 60_000 },
+      ),
+    ).toBeNull();
+    expect(resolveKeyboardShortcut({ key: 'l', ctrlKey: true }, context)).toBeNull();
+    expect(resolveKeyboardShortcut({ key: 'J', shiftKey: true }, context)).toBeNull();
+    expect(resolveKeyboardShortcut({ key: 'j', repeat: true }, context)).toBeNull();
+    expect(resolveKeyboardShortcut({ key: 'j', isComposing: true }, context)).toBeNull();
+    expect(resolveKeyboardShortcut({ key: 'k' }, context)).toBeNull();
+  });
+
+  it('clamps relative seek targets to 0..duration', () => {
+    expect(clampSeekPosition(30_000, -10_000, 60_000)).toBe(20_000);
+    expect(clampSeekPosition(5_000, -10_000, 60_000)).toBe(0);
+    expect(clampSeekPosition(55_000, 10_000, 60_000)).toBe(60_000);
+    expect(clampSeekPosition(0, -10_000, 60_000)).toBe(0);
+    expect(clampSeekPosition(30_000, 10_000, 0)).toBe(0);
+    expect(clampSeekPosition(Number.NaN, 10_000, 60_000)).toBe(10_000);
+    expect(clampSeekPosition(30_000, 10_000, Number.NaN)).toBe(0);
+    expect(clampSeekPosition(30_000, 10_000, -100)).toBe(0);
   });
 
   it('ignores any modifier key', () => {

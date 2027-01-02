@@ -12,6 +12,8 @@ describe('shortcut help content', () => {
       { id: 'play-pause', keys: 'Space', description: '播放 / 暂停' },
       { id: 'previous', keys: '←', description: '上一首' },
       { id: 'next', keys: '→', description: '下一首' },
+      { id: 'seek-backward', keys: 'J', description: '快退 10 秒' },
+      { id: 'seek-forward', keys: 'L', description: '快进 10 秒' },
     ]);
     expect(sections[1]?.items).toEqual([
       { id: 'media-keys', keys: '媒体键', description: '播放 / 暂停、上一首、下一首' },
@@ -24,6 +26,8 @@ describe('shortcut help content', () => {
       'Space',
       '←',
       '→',
+      'J',
+      'L',
       '媒体键',
       '?',
       'Esc',
@@ -34,7 +38,7 @@ describe('shortcut help content', () => {
   it('provides English labels for the same real shortcuts', () => {
     const sections = buildShortcutHelpSections('en-US');
     expect(sections.map((section) => section.id)).toEqual(['playback', 'media-keys', 'help']);
-    expect(sections[0]?.items.map((item) => item.keys)).toEqual(['Space', '←', '→']);
+    expect(sections[0]?.items.map((item) => item.keys)).toEqual(['Space', '←', '→', 'J', 'L']);
     expect(sections[1]?.items[0]).toEqual({
       id: 'media-keys',
       keys: 'Media keys',
