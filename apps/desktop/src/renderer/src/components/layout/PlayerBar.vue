@@ -117,6 +117,20 @@
     <div class="flex flex-1 items-center justify-end gap-3">
       <button
         type="button"
+        data-testid="player-rate"
+        :data-rate="playerStore.player.playbackRate"
+        class="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] px-2 py-1 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
+        :aria-label="
+          appStore.isZh
+            ? `播放速度 ${playerStore.player.playbackRate}×`
+            : `Playback speed ${playerStore.player.playbackRate}×`
+        "
+        @click="onCyclePlaybackRate"
+      >
+        {{ playerStore.player.playbackRate }}×
+      </button>
+      <button
+        type="button"
         data-testid="player-mute"
         class="text-xs text-[var(--text-muted)]"
         :aria-label="appStore.isZh ? '静音切换' : 'Toggle mute'"
@@ -157,8 +171,10 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount } from 'vue';
 import { useRouter } from 'vue-router';
+import { nextPlaybackRatePreset } from '@linnmusic/shared';
 import { createDebouncedMutedSaver } from '../../services/mute-persistence';
 import { createDebouncedPlaybackModeSaver } from '../../services/playback-mode-persistence';
+import { createDebouncedPlaybackRateSaver } from '../../services/playback-rate-persistence';
 import { createDebouncedVolumeSaver } from '../../services/volume-persistence';
 import { useAppStore } from '../../stores/app.store';
 import { usePlayerStore } from '../../stores/player.store';
@@ -175,6 +191,9 @@ const muteSaver = createDebouncedMutedSaver((muted) => {
 });
 const playbackModeSaver = createDebouncedPlaybackModeSaver((patch) => {
   void appStore.updateSettings(patch);
+});
+const playbackRateSaver = createDebouncedPlaybackRateSaver((playbackRate) => {
+  void appStore.updateSettings({ playbackRate });
 });
 
 const hasQueue = computed(() => playerStore.player.queueLength > 0);
@@ -234,9 +253,16 @@ function onToggleShuffle(): void {
   playbackModeSaver.queue({ shuffle: playerStore.player.shuffle });
 }
 
+function onCyclePlaybackRate(): void {
+  const playbackRate = nextPlaybackRatePreset(playerStore.player.playbackRate);
+  playerStore.setPlaybackRate(playbackRate);
+  playbackRateSaver.queue(playbackRate);
+}
+
 onBeforeUnmount(() => {
   volumeSaver.flush();
   muteSaver.flush();
   playbackModeSaver.flush();
+  playbackRateSaver.flush();
 });
 </script>

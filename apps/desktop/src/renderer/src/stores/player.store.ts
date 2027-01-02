@@ -65,6 +65,7 @@ export const usePlayerStore = defineStore('player', {
       if (!audio) {
         audio = new Audio();
         audio.preload = 'metadata';
+        audio.playbackRate = engine.getState().playbackRate;
         audio.addEventListener('timeupdate', () => {
           if (!audio) return;
           engine.updateProgress(audio.currentTime * 1000, audio.duration * 1000 || undefined);
@@ -125,6 +126,7 @@ export const usePlayerStore = defineStore('player', {
       }
       el.volume = engine.getState().volume;
       el.muted = engine.getState().muted;
+      el.playbackRate = engine.getState().playbackRate;
       if (engine.getState().status === 'playing') {
         const trackId = track.id;
         void el.play().catch((error: unknown) => {
@@ -143,6 +145,7 @@ export const usePlayerStore = defineStore('player', {
       const state = engine.getState();
       audio.volume = state.volume;
       audio.muted = state.muted;
+      audio.playbackRate = state.playbackRate;
       if (state.status === 'playing' && audio.paused && audio.src) {
         void audio.play().catch((error: unknown) => {
           if (isPlaybackAbort(error)) return;
@@ -295,6 +298,11 @@ export const usePlayerStore = defineStore('player', {
     setMuted(muted: boolean): void {
       this.ensureAudio();
       engine.setMuted(muted);
+    },
+
+    setPlaybackRate(playbackRate: number): void {
+      this.ensureAudio();
+      engine.setPlaybackRate(playbackRate);
     },
 
     setRepeatMode(mode: RepeatMode): void {

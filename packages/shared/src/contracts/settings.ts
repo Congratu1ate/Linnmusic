@@ -1,5 +1,12 @@
 import { z } from 'zod';
-import { DEFAULT_PLAYER_VOLUME, RepeatModeSchema, type RepeatMode } from './player';
+import {
+  DEFAULT_PLAYER_VOLUME,
+  DEFAULT_PLAYBACK_RATE,
+  PlaybackRateSchema,
+  RepeatModeSchema,
+  normalizePlaybackRate,
+  type RepeatMode,
+} from './player';
 
 export const ThemeModeSchema = z.enum(['dark', 'light']);
 export type ThemeMode = z.infer<typeof ThemeModeSchema>;
@@ -17,6 +24,7 @@ export const AppSettingsSchema = z.object({
   muted: z.boolean(),
   repeatMode: RepeatModeSchema,
   shuffle: z.boolean(),
+  playbackRate: PlaybackRateSchema,
   defaultSearchPlatforms: z.array(z.string().min(1)),
 });
 
@@ -35,6 +43,7 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
   muted: false,
   repeatMode: 'off',
   shuffle: false,
+  playbackRate: DEFAULT_PLAYBACK_RATE,
   defaultSearchPlatforms: [],
 };
 
@@ -85,5 +94,6 @@ export function normalizePersistedSettings(value: unknown): unknown {
     muted: normalizeMuted(record.muted),
     repeatMode: normalizeRepeatMode(record.repeatMode),
     shuffle: normalizeShuffle(record.shuffle),
+    playbackRate: normalizePlaybackRate(record.playbackRate),
   };
 }

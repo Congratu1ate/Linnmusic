@@ -32,6 +32,7 @@ describe('SettingsService persistence', () => {
       muted: true,
       repeatMode: 'all',
       shuffle: true,
+      playbackRate: 1.25,
       defaultSearchPlatforms: ['spotify', 'kugou'],
     });
     expect(updated).toMatchObject({
@@ -44,6 +45,7 @@ describe('SettingsService persistence', () => {
       muted: true,
       repeatMode: 'all',
       shuffle: true,
+      playbackRate: 1.25,
       defaultSearchPlatforms: ['spotify', 'kugou'],
     });
 
@@ -54,6 +56,7 @@ describe('SettingsService persistence', () => {
     expect(stored.muted).toBe(true);
     expect(stored.repeatMode).toBe('all');
     expect(stored.shuffle).toBe(true);
+    expect(stored.playbackRate).toBe(1.25);
     expect(stored.defaultSearchPlatforms).toEqual(['spotify', 'kugou']);
 
     const second = new SettingsService({ filePath: settingsPath });
@@ -81,6 +84,7 @@ describe('SettingsService persistence', () => {
     await expect(service.updateSettings({ muted: 'yes' as never })).rejects.toThrow();
     await expect(service.updateSettings({ repeatMode: 'loop' as never })).rejects.toThrow();
     await expect(service.updateSettings({ shuffle: 'yes' as never })).rejects.toThrow();
+    await expect(service.updateSettings({ playbackRate: 0.4 as never })).rejects.toThrow();
     expect(await service.load()).toEqual(DEFAULT_APP_SETTINGS);
   });
 
@@ -101,6 +105,7 @@ describe('SettingsService persistence', () => {
       muted: false,
       repeatMode: 'off',
       shuffle: false,
+      playbackRate: 1,
     });
 
     writeFileSync(settingsPath, JSON.stringify({ ...legacy, launchAtLogin: 'yes' }), 'utf8');
@@ -111,6 +116,7 @@ describe('SettingsService persistence', () => {
       muted: false,
       repeatMode: 'off',
       shuffle: false,
+      playbackRate: 1,
     });
 
     writeFileSync(settingsPath, JSON.stringify({ ...legacy, launchAtLogin: true }), 'utf8');
@@ -134,6 +140,7 @@ describe('SettingsService persistence', () => {
       muted: false,
       repeatMode: 'off',
       shuffle: false,
+      playbackRate: 1,
     });
 
     for (const invalid of ['loud', 1.5, -0.2, null]) {
@@ -168,6 +175,7 @@ describe('SettingsService persistence', () => {
       muted: false,
       repeatMode: 'off',
       shuffle: false,
+      playbackRate: 1,
     });
 
     for (const invalid of ['yes', 1, 0, null]) {
@@ -198,6 +206,7 @@ describe('SettingsService persistence', () => {
       ...legacy,
       repeatMode: 'off',
       shuffle: false,
+      playbackRate: 1,
     });
 
     for (const invalid of ['loop', '', null, 1]) {
@@ -224,5 +233,39 @@ describe('SettingsService persistence', () => {
       expect(loaded.repeatMode).toBe(valid);
       expect(loaded.shuffle).toBe(true);
     }
+  });
+
+  it('normalizes missing or invalid playbackRate in old or corrupted files', async () => {
+    const legacy = {
+      theme: 'light',
+      locale: 'en-US',
+      reducedMotion: true,
+      minimizeToTray: true,
+      launchAtLogin: false,
+      defaultVolume: 0.37,
+      muted: true,
+      repeatMode: 'all',
+      shuffle: true,
+      defaultSearchPlatforms: ['spotify'],
+    };
+
+    writeFileSync(settingsPath, JSON.stringify(legacy), 'utf8');
+    expect(await new SettingsService({ filePath: settingsPath }).load()).toEqual({
+      ...legacy,
+      playbackRate: 1,
+    });
+
+    for (const invalid of ['fast', 0.4, 2.01, null, 0]) {
+      writeFileSync(settingsPath, JSON.stringify({ ...legacy, playbackRate: invalid }), 'utf8');
+      expect((await new SettingsService({ filePath: settingsPath }).load()).playbackRate).toBe(1);
+    }
+    for (const valid of [0.5, 0.75, 1, 1.25, 1.5, 2]) {
+      writeFileSync(settingsPath, JSON.stringify({ ...legacy, playbackRate: valid }), 'utf8');
+      expect((await new SettingsService({ filePath: settingsPath }).load()).playbackRate).toBe(
+        valid,
+      );
+    }
+    writeFileSync(settingsPath, JSON.stringify({ ...legacy, playbackRate: 1.23 }), 'utf8');
+    expect((await new SettingsService({ filePath: settingsPath }).load()).playbackRate).toBe(1.25);
   });
 });
