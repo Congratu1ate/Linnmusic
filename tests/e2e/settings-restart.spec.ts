@@ -106,6 +106,18 @@ test('restores persisted settings after a full Electron restart', async () => {
     // Fresh isolated profile starts from default dark theme.
     await expect(window.locator('html')).toHaveAttribute('data-theme', 'dark');
 
+    // Without a current track, J/L seek shortcuts must not trigger or prevent default.
+    const noTrackSeek = await window.evaluate(() => {
+      const results: Record<string, boolean> = {};
+      for (const key of ['j', 'l']) {
+        const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+        document.body.dispatchEvent(event);
+        results[key] = event.defaultPrevented;
+      }
+      return results;
+    });
+    expect(noTrackSeek).toEqual({ j: false, l: false });
+
     // Change two persisted preferences through the real settings page IPC.
     await window.getByTestId('settings-theme-light').click();
     await expect(window.locator('html')).toHaveAttribute('data-theme', 'light');

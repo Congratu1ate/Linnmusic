@@ -102,6 +102,7 @@
         <span class="tabular-nums">{{ formatTime(playerStore.player.positionMs) }}</span>
         <input
           type="range"
+          data-testid="player-seek"
           min="0"
           :max="Math.max(playerStore.player.durationMs, 1)"
           :value="playerStore.player.positionMs"

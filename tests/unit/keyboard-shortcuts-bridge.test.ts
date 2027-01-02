@@ -110,4 +110,63 @@ describe('KeyboardShortcutBridge', () => {
     expect(toggle).not.toHaveBeenCalled();
     expect(event.defaultPrevented).toBe(false);
   });
+
+  it('maps J/L to clamped 10-second seeks only when a track with duration is active', () => {
+    const store = usePlayerStore();
+    const seek = vi.spyOn(store, 'seek').mockImplementation(() => {});
+    const wrapper = mount(KeyboardShortcutBridge);
+
+    // No track: J/L are not matched and default is not prevented.
+    const noTrackJ = keydown('j');
+    window.dispatchEvent(noTrackJ);
+    const noTrackL = keydown('l');
+    window.dispatchEvent(noTrackL);
+    expect(noTrackJ.defaultPrevented).toBe(false);
+    expect(noTrackL.defaultPrevented).toBe(false);
+    expect(seek).not.toHaveBeenCalled();
+
+    store.player.currentTrack = {
+      id: 'track-1',
+      title: 'Track 1',
+      artists: ['Artist'],
+      platform: 'local',
+      platformTrackId: '/music/track-1.wav',
+      availability: 'playable',
+    };
+    store.player.durationMs = 60_000;
+    store.player.positionMs = 5_000;
+
+    const forward = keydown('l');
+    window.dispatchEvent(forward);
+    expect(forward.defaultPrevented).toBe(true);
+    expect(seek).toHaveBeenLastCalledWith(15_000);
+
+    store.player.positionMs = 55_000;
+    const forwardClamp = keydown('l');
+    window.dispatchEvent(forwardClamp);
+    expect(seek).toHaveBeenLastCalledWith(60_000);
+
+    store.player.positionMs = 5_000;
+    const backwardClamp = keydown('j');
+    window.dispatchEvent(backwardClamp);
+    expect(seek).toHaveBeenLastCalledWith(0);
+
+    const input = document.createElement('input');
+    document.body.appendChild(input);
+    const inputEvent = keydown('j');
+    input.dispatchEvent(inputEvent);
+    expect(inputEvent.defaultPrevented).toBe(false);
+    const modified = keydown('l', { ctrlKey: true });
+    window.dispatchEvent(modified);
+    expect(modified.defaultPrevented).toBe(false);
+    expect(seek).toHaveBeenCalledTimes(3);
+
+    store.player.durationMs = 0;
+    const unknownDuration = keydown('l');
+    window.dispatchEvent(unknownDuration);
+    expect(unknownDuration.defaultPrevented).toBe(false);
+    expect(seek).toHaveBeenCalledTimes(3);
+
+    wrapper.unmount();
+  });
 });

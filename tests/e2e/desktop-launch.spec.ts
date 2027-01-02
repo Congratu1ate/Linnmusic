@@ -111,6 +111,8 @@ test('launches Electron desktop shell with secure IPC and design system', async 
     await expect(helpPanel).toContainText(/播放控制|In-app playback/);
     await expect(helpPanel).toContainText(/系统媒体键|System media keys/);
     await expect(helpPanel).toContainText(/播放 \/ 暂停|Play \/ Pause/);
+    await expect(helpPanel).toContainText(/快退 10 秒|Rewind 10 seconds/);
+    await expect(helpPanel).toContainText(/快进 10 秒|Forward 10 seconds/);
     await window.keyboard.press('Escape');
     await expect(helpPanel).toBeHidden();
 

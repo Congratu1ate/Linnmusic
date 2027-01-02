@@ -42,9 +42,9 @@ function launch(env: Record<string, string>, userDataRoot: string): Promise<Elec
   });
 }
 
-function writeTestWav(path: string): void {
+function writeTestWav(path: string, seconds = 60): void {
   const sampleRate = 8000;
-  const samples = sampleRate;
+  const samples = sampleRate * seconds;
   const data = Buffer.alloc(samples * 2);
   const header = Buffer.alloc(44);
   header.write('RIFF', 0);
@@ -151,7 +151,7 @@ test('restores persisted repeat/shuffle playback mode after a full Electron rest
       'Playback Mode Track',
       JSON.stringify(['Mode Artist']),
       'Mode Album',
-      1000,
+      60000,
       'wav',
       now,
       now,
@@ -172,6 +172,33 @@ test('restores persisted repeat/shuffle playback mode after a full Electron rest
     await trackButton.waitFor({ state: 'visible', timeout: 10_000 });
     await trackButton.click();
     await expect(window.getByTestId('global-player-bar')).toContainText('Playback Mode Track');
+
+    // Pause if playing, then verify J/L ±10s seek shortcuts and clamping 0..duration.
+    const playButton = window
+      .getByTestId('global-player-bar')
+      .locator('button[aria-label="播放 / 暂停"], button[aria-label="Play / Pause"]')
+      .first();
+    const playIcon = await playButton.locator('svg path').first().getAttribute('d');
+    if (playIcon?.startsWith('M6 5h4')) {
+      await playButton.click();
+    }
+    await window.evaluate(() => {
+      const active = document.activeElement;
+      if (active instanceof HTMLElement) active.blur();
+    });
+    const seekSlider = window.getByTestId('player-seek');
+    const seekPosition = async (): Promise<number> =>
+      Number(await seekSlider.evaluate((el) => (el as HTMLInputElement).value));
+    await window.keyboard.press('j');
+    await expect.poll(seekPosition).toBe(0);
+    await window.keyboard.press('l');
+    await expect.poll(seekPosition).toBe(10000);
+    for (let i = 0; i < 6; i += 1) {
+      await window.keyboard.press('l');
+    }
+    await expect.poll(seekPosition).toBe(60000);
+    await window.keyboard.press('j');
+    await expect.poll(seekPosition).toBe(50000);
 
     const shuffleButton = window.getByTestId('player-shuffle');
     const repeatButton = window.getByTestId('player-repeat');

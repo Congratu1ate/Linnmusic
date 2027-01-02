@@ -18,7 +18,8 @@ export interface ShortcutHelpSection {
 
 /**
  * Lists only shortcuts implemented in this app:
- * - in-app: Space (play/pause), ArrowLeft/ArrowRight (previous/next);
+ * - in-app: Space (play/pause), ArrowLeft/ArrowRight (previous/next),
+ *   J/L (seek backward/forward 10 seconds);
  * - global: system media keys (play/pause, previous, next);
  * - help panel: ? (open), Esc (close).
  * There are no other keyboard shortcuts in the app.
@@ -36,6 +37,8 @@ export function buildShortcutHelpSections(
           { id: 'play-pause', keys: 'Space', description: 'Play / Pause' },
           { id: 'previous', keys: '←', description: 'Previous track' },
           { id: 'next', keys: '→', description: 'Next track' },
+          { id: 'seek-backward', keys: 'J', description: 'Rewind 10 seconds' },
+          { id: 'seek-forward', keys: 'L', description: 'Forward 10 seconds' },
         ],
       },
       {
@@ -70,6 +73,8 @@ export function buildShortcutHelpSections(
         { id: 'play-pause', keys: 'Space', description: '播放 / 暂停' },
         { id: 'previous', keys: '←', description: '上一首' },
         { id: 'next', keys: '→', description: '下一首' },
+        { id: 'seek-backward', keys: 'J', description: '快退 10 秒' },
+        { id: 'seek-forward', keys: 'L', description: '快进 10 秒' },
       ],
     },
     {
