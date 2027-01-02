@@ -140,6 +140,15 @@ test('restores persisted settings after a full Electron restart', async () => {
     await rateButton.click();
     await expect(rateButton).toHaveAttribute('data-rate', '1.25');
 
+    // Sleep timer button cycles off -> 15 -> 30 -> 60 -> off without waiting.
+    const sleepButton = window.getByTestId('player-sleep-timer');
+    await expect(sleepButton).toHaveAttribute('data-sleep-minutes', '0');
+    await expect(sleepButton).toHaveAttribute('aria-label', '睡眠定时器：关闭');
+    for (const minutes of ['15', '30', '60', '0']) {
+      await sleepButton.click();
+      await expect(sleepButton).toHaveAttribute('data-sleep-minutes', minutes);
+    }
+
     // The settings file must be written inside the isolated userData root.
     await expect.poll(() => findSettingsFile(tempRoot), { timeout: 10_000 }).not.toBeNull();
     const settingsFile = findSettingsFile(tempRoot);
